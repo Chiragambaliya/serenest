@@ -1,7 +1,7 @@
 import { TEAM_MEMBERS } from './team.js';
 import { SCREENING_TOOLS } from './screeningTools.js';
 import { BLOG_POSTS } from './blogPosts.js';
-import { SPECIALTIES, specialtyById } from './specialties.js';
+import { SPECIALTIES, isBookableSpecialty, specialtyAvailabilityLabel, specialtyById } from './specialties.js';
 
 // Production canonical host. Matches the live www-redirect target.
 export const SITE_ORIGIN = 'https://www.serenest.in';
@@ -412,11 +412,11 @@ for (const post of BLOG_POSTS) {
 ROUTE_SEO['/specialties'] = {
   title: 'Online Specialist Consultation in India | All Clinical Branches',
   description:
-    'Request a teleconsultation across every clinical branch — psychiatry, medicine, and surgical follow-up. Video, audio, or chat. Pay after Serenest confirms the slot.',
+    'Psychiatry is open for online booking. The other clinical branches are listed and coming soon. Video, audio, or chat. Pay after Serenest confirms the slot.',
   h1: 'Every clinical branch, from home',
-  ogTitle: 'Teleconsultation for every clinical branch | Serenest',
+  ogTitle: 'Teleconsultation branches | Serenest',
   ogDescription:
-    'Book a verified specialist online. History and follow-up on video, audio, or chat. Examination and emergencies stay in person.',
+    'Book a psychiatrist online. Other specialties are coming soon. Examination and emergencies stay in person.',
 };
 
 for (const specialty of SPECIALTIES) {
@@ -1580,7 +1580,7 @@ export function renderSeoBody(pathname) {
   if (pathname === '/specialties') {
     parts.push('<ul>');
     for (const specialty of SPECIALTIES) {
-      parts.push(`<li><a href="/specialties/${escapeHtml(specialty.id)}">${escapeHtml(specialty.label)}</a> — ${escapeHtml(specialty.summary)}</li>`);
+      parts.push(`<li><a href="/specialties/${escapeHtml(specialty.id)}">${escapeHtml(specialty.label)}</a> — ${escapeHtml(specialtyAvailabilityLabel(specialty.id))}. ${escapeHtml(specialty.summary)}</li>`);
     }
     parts.push('</ul>');
   }
@@ -1593,7 +1593,11 @@ export function renderSeoBody(pathname) {
     parts.push('</ul>', '<h2>Still needs in-person care</h2>', '<ul>');
     for (const item of specialty.inPerson) parts.push(`<li>${escapeHtml(item)}</li>`);
     parts.push('</ul>');
-    parts.push(`<p><a href="/book?specialty=${escapeHtml(specialty.id)}">Request a ${escapeHtml(specialty.label.toLowerCase())} appointment</a></p>`);
+    if (isBookableSpecialty(specialty.id)) {
+      parts.push(`<p><a href="/book?specialty=${escapeHtml(specialty.id)}">Request a ${escapeHtml(specialty.label.toLowerCase())} appointment</a></p>`);
+    } else {
+      parts.push(`<p>${escapeHtml(specialty.label)} teleconsultation is coming soon. Booking is open for psychiatry.</p>`);
+    }
   }
 
   parts.push('</main>', '<nav aria-label="Site"><ul>');

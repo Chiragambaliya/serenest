@@ -10,6 +10,7 @@ const COUNSELLING_LICENSE = 'RCI registration or a recognised counselling-body c
 function branch(entry) {
   return {
     license: MEDICAL_LICENSE,
+    status: 'coming_soon',
     ...entry,
   };
 }
@@ -23,6 +24,7 @@ export const SPECIALTY_GROUPS = [
       branch({
         id: 'psychiatrist',
         label: 'Psychiatrist',
+        status: 'live',
         color: '#6f42c1',
         summary: 'Online psychiatry for mood, anxiety, sleep, ADHD, OCD, and medication review with a licensed psychiatrist.',
         online: [
@@ -382,6 +384,27 @@ export const SPECIALTY_IDS = SPECIALTIES.map((specialty) => specialty.id);
 
 export function isSpecialty(id) {
   return BY_ID.has(String(id || ''));
+}
+
+/** Only a live specialty can be submitted as an appointment. */
+export function isBookableSpecialty(id) {
+  const specialty = specialtyById(id);
+  if (!specialty) return false;
+  switch (specialty.status) {
+    case 'live':
+      return true;
+    case 'coming_soon':
+      return false;
+    default: {
+      const unknown = specialty.status;
+      throw new Error(`Unknown specialty status: ${unknown}`);
+    }
+  }
+}
+
+export function specialtyAvailabilityLabel(id) {
+  if (!isSpecialty(id)) return 'Coming soon';
+  return isBookableSpecialty(id) ? 'Open for booking' : 'Coming soon';
 }
 
 export function specialtyById(id) {

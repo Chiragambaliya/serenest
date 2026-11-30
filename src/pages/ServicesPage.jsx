@@ -134,7 +134,7 @@ export default function ServicesPage() {
           <div>
             <p className="ed-aside__label">Choose a starting point</p>
             <p className="ed-aside__note">
-              Each specialty has its own page. If you are unsure, request a slot and we will help you choose.
+              Each specialty has its own page. Psychiatry is open to book. The other branches are marked coming soon.
             </p>
           </div>
           <div>

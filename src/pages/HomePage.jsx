@@ -10,7 +10,7 @@ import {
   TRUST_POINTS,
   careWaHref,
 } from '../lib/patientReach';
-import { SPECIALTY_GROUPS } from '../lib/specialties';
+import { isBookableSpecialty, SPECIALTY_GROUPS } from '../lib/specialties';
 
 const OUR_SERVICES = [
   {
@@ -34,7 +34,7 @@ const OUR_SERVICES = [
   {
     title: 'Digital Mental Health',
     meta: 'Teleconsultation',
-    body: 'Video, audio, or chat with a psychiatrist, physician, or another clinical branch.',
+    body: 'Video, audio, or chat. Psychiatry is open to book; other branches are coming soon.',
     href: '/services/digital-consultations',
   },
 ];
@@ -95,8 +95,8 @@ export default function HomePage() {
             Talk to a specialist — privately, from home.
           </h1>
           <p className="hp-hero__body">
-            Psychiatry, medicine, and surgical follow-up on video, audio, or chat.
-            Request a slot. We confirm by phone or WhatsApp. You pay after the time is locked.
+            Psychiatry is open on video, audio, or chat. Other clinical branches are listed and coming soon.
+            Request a psychiatrist. We confirm by phone or WhatsApp. You pay after the time is locked.
           </p>
           <div className="hp-hero__actions">
             <HpBtn to="/book" variant="solid-light">Request an appointment</HpBtn>
@@ -161,7 +161,7 @@ export default function HomePage() {
             <span className="ed-head__label">Branches</span>
             <h2 id="home-branches-title">Teleconsultation for every clinical branch</h2>
             <p>
-              Choose a specialty, see what can happen online, and request a slot.
+              Psychiatry is open for booking. The other branches are listed and marked coming soon.
               Examination, procedures, and emergencies stay in a clinic.
             </p>
           </header>
@@ -176,6 +176,9 @@ export default function HomePage() {
                   {group.specialties.slice(0, 4).map((specialty) => (
                     <li key={specialty.id}>
                       <Link to={`/specialties/${specialty.id}`}>{specialty.label}</Link>
+                      {!isBookableSpecialty(specialty.id) && (
+                        <span className="branch-card__soon">Coming soon</span>
+                      )}
                     </li>
                   ))}
                 </ul>

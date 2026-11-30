@@ -5,7 +5,7 @@ import { buildBookPath, preferModeFromPro } from '../lib/bookingHandoff';
 import { careWaHref } from '../lib/patientReach';
 import { useSEO } from '../lib/useSEO';
 import { ROUTE_SEO } from '../lib/seo';
-import { SPECIALTY_IDS, isSpecialty, specialtyColor, specialtyLabel } from '../lib/specialties';
+import { isBookableSpecialty, SPECIALTY_IDS, isSpecialty, specialtyColor, specialtyLabel } from '../lib/specialties';
 import SpecialtySelect from '../components/SpecialtySelect';
 
 const VALID_ROLES = SPECIALTY_IDS;
@@ -174,7 +174,7 @@ export default function PatientFindProfessionalPage() {
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '1.02rem', lineHeight: 1.55 }}>
             Verified clinicians across every clinical branch.
-            Filter by specialty, language, city, and fee. Request a slot — you pay after we confirm.
+            Psychiatry is open for a slot request. Other specialties are listed and coming soon.
           </p>
         </div>
       </section>
@@ -442,24 +442,40 @@ function ProfessionalCard({ p }) {
 
       {/* Actions */}
       <div style={{ display: 'flex', gap: 8, marginTop: 'auto', paddingTop: 4 }}>
-        <Link
-          to={buildBookPath({
-            pid: p.id,
-            pname: p.name,
-            prole: p.role,
-            prolabel: p.roleLabel,
-            pfee: p.fee ?? '',
-            pduration: p.duration ?? '',
-            mode: preferModeFromPro(p.modes),
-            lang: Array.isArray(p.languages) ? p.languages[0] : (String(p.languages || '').split(/[,/]/)[0] || ''),
-          })}
-          className="btn btn-primary"
-          style={{ flex: 1, justifyContent: 'center', display: 'flex' }}
-        >
-          Request slot →
-        </Link>
+        {isBookableSpecialty(p.role) ? (
+          <Link
+            to={buildBookPath({
+              pid: p.id,
+              pname: p.name,
+              prole: p.role,
+              prolabel: p.roleLabel,
+              pfee: p.fee ?? '',
+              pduration: p.duration ?? '',
+              mode: preferModeFromPro(p.modes),
+              lang: Array.isArray(p.languages) ? p.languages[0] : (String(p.languages || '').split(/[,/]/)[0] || ''),
+            })}
+            className="btn btn-primary"
+            style={{ flex: 1, justifyContent: 'center', display: 'flex' }}
+          >
+            Request slot →
+          </Link>
+        ) : (
+          <span
+            role="status"
+            style={{
+              flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              border: '1px solid var(--border)', borderRadius: 8,
+              padding: '8px 14px', fontSize: '0.85rem', fontWeight: 600,
+              color: 'var(--text-muted)',
+            }}
+          >
+            Coming soon
+          </span>
+        )}
         <a
-          href={careWaHref(`Hi, I'd like to book a session with ${p.name} (${p.roleLabel})`)}
+          href={careWaHref(isBookableSpecialty(p.role)
+            ? `Hi, I'd like to book a session with ${p.name} (${p.roleLabel})`
+            : `Hi, I saw ${p.name} (${p.roleLabel}) listed. Is this specialty open yet?`)}
           target="_blank"
           rel="noreferrer"
           style={{

@@ -11,7 +11,7 @@ import { dirname, join } from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { notify } from './src/server/notify.js';
 import { renderSeoHead, renderSeoBody, renderSitemapXml, shouldNoindex, ROUTE_SEO, SITE_ORIGIN, resolveSeoRedirect, isKnownDynamicSpaPath } from './src/lib/seo.js';
-import { isSpecialty } from './src/lib/specialties.js';
+import { isBookableSpecialty, isSpecialty } from './src/lib/specialties.js';
 import { handleAssistantChat } from './src/server/aiAssistant.js';
 import cron from 'node-cron';
 
@@ -614,6 +614,9 @@ app.post('/api/bookings', async (req, res) => {
   if (!patient_phone?.trim()) return err(res, 'patient_phone is required');
   if (!practitioner_type)     return err(res, 'practitioner_type is required');
   if (!isSpecialty(practitioner_type)) return err(res, 'practitioner_type is not a supported specialty');
+  if (!isBookableSpecialty(practitioner_type)) {
+    return err(res, 'This specialty is coming soon and is not open for booking');
+  }
   if (!preferred_date)        return err(res, 'preferred_date is required');
   if (!preferred_time)        return err(res, 'preferred_time is required');
 

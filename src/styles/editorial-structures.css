@@ -101,6 +101,9 @@ a.ed-index__row:hover .ed-index__go { transform: translateX(4px); }
   text-transform: uppercase;
   color: var(--teal-500);
 }
+.ed-index__meta.is-soon {
+  color: var(--subtle);
+}
 .ed-index__body {
   font-size: 0.92rem;
   line-height: 1.6;
@@ -419,6 +422,22 @@ a.ed-index__row:hover .ed-index__go { transform: translateX(4px); }
 .branch-card li a {
   color: var(--ink);
   text-decoration: none;
+}
+.branch-card__soon {
+  margin-left: 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+.specialty-soon {
+  margin: 0;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-weight: 600;
+  max-width: 36rem;
 }
 .branch-card li a:hover,
 .branch-card__more:hover {

@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useSEO } from '../lib/useSEO';
 import { ROUTE_SEO } from '../lib/seo';
-import { SPECIALTY_GROUPS, specialtyById } from '../lib/specialties';
+import { isBookableSpecialty, SPECIALTY_GROUPS, specialtyAvailabilityLabel, specialtyById } from '../lib/specialties';
 import EmergencyNotice from '../components/EmergencyNotice';
 import NotFoundPage from './NotFoundPage';
 import '../styles/service-detail.css';
@@ -18,6 +18,7 @@ export default function SpecialtyDetailPage() {
 
   const group = SPECIALTY_GROUPS.find((item) => item.id === specialty.groupId);
   const siblings = (group?.specialties || []).filter((item) => item.id !== specialty.id);
+  const bookable = isBookableSpecialty(specialty.id);
 
   return (
     <div className="svd-page">
@@ -32,9 +33,15 @@ export default function SpecialtyDetailPage() {
             <h1>Online {specialty.label.toLowerCase()} consultation</h1>
             <p className="svd-hero__lead">{specialty.summary}</p>
             <div className="svd-hero__actions">
-              <Link className="btn btn-primary btn-lg" to={`/book?specialty=${specialty.id}`}>
-                Request this consult
-              </Link>
+              {bookable ? (
+                <Link className="btn btn-primary btn-lg" to={`/book?specialty=${specialty.id}`}>
+                  Request this consult
+                </Link>
+              ) : (
+                <p className="specialty-soon" role="status">
+                  Coming soon. Booking is not open for {specialty.label.toLowerCase()} yet.
+                </p>
+              )}
               <Link className="btn btn-ghost btn-lg" to={`/patient/find-professional?role=${specialty.id}`}>
                 See clinicians
               </Link>
@@ -100,13 +107,17 @@ export default function SpecialtyDetailPage() {
           <div>
             <h2>A verified {specialty.label.toLowerCase()}</h2>
             <p className="svd-section-lead">
-              {specialty.license} If no one in this branch is listed yet, the request still
-              reaches the care team. They confirm a clinician or tell you the concern needs a clinic.
+              {specialty.license}{' '}
+              {bookable
+                ? 'If no psychiatrist is listed yet, the request still reaches the care team. They confirm a clinician or tell you the concern needs a clinic.'
+                : `${specialty.label} visits are coming soon, so this page does not send a booking.`}
             </p>
             <EmergencyNotice />
-            <p style={{ marginTop: '1.25rem' }}>
-              <Link className="btn btn-primary" to={`/book?specialty=${specialty.id}`}>Request an appointment</Link>
-            </p>
+            {bookable && (
+              <p style={{ marginTop: '1.25rem' }}>
+                <Link className="btn btn-primary" to={`/book?specialty=${specialty.id}`}>Request an appointment</Link>
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -122,6 +133,9 @@ export default function SpecialtyDetailPage() {
                   <span className="ed-index__num">{String(index + 1).padStart(2, '0')}</span>
                   <span>
                     <h3 className="ed-index__title">{item.label}</h3>
+                    <span className={`ed-index__meta${isBookableSpecialty(item.id) ? '' : ' is-soon'}`}>
+                      {specialtyAvailabilityLabel(item.id)}
+                    </span>
                   </span>
                   <p className="ed-index__body">{item.summary}</p>
                   <span className="ed-index__go" aria-hidden="true">View →</span>
