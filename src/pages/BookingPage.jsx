@@ -16,6 +16,8 @@ import {
   indiaMobileDigits,
   isIndiaMobile,
 } from '../lib/patientReach';
+import { isBookableSpecialty, isSpecialty, specialtyLabel } from '../lib/specialties';
+import SpecialtySelect from '../components/SpecialtySelect';
 
 const DEFAULT_FEE_INR = 499;
 
@@ -29,13 +31,6 @@ function loadRazorpay() {
     document.body.appendChild(s);
   });
 }
-
-const PRACTITIONER_TYPES = [
-  { id: 'psychiatrist', label: 'Psychiatrist' },
-  { id: 'psychologist', label: 'Psychologist' },
-  { id: 'therapist', label: 'Therapist' },
-  { id: 'counsellor', label: 'Counsellor' },
-];
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -80,11 +75,18 @@ export default function BookingPage() {
   const preTool     = searchParams.get('tool') ?? '';
   const preScore    = searchParams.get('score') ?? '';
   const preBand     = searchParams.get('band') ?? '';
+  const preSpecialty = searchParams.get('specialty') ?? '';
   const hasPro = Boolean(preProName);
 
-  const suggestedRole = preProRole
-    || (prePhq || preGad ? suggestRoleFromScreening(prePhq, preGad) : '')
-    || '';
+  const explicitRole = (isSpecialty(preProRole) ? preProRole : '')
+    || (isSpecialty(preSpecialty) ? preSpecialty : '');
+  const screeningRole = (prePhq || preGad) ? suggestRoleFromScreening(prePhq, preGad) : '';
+  // Screening may suggest a role that is not open yet. Keep that request on psychiatry
+  // so the live path still submits. An explicit coming-soon specialty stays unbookable.
+  const initialRole = explicitRole
+    || (screeningRole && isBookableSpecialty(screeningRole) ? screeningRole : '')
+    || 'psychiatrist';
+  const screeningRedirect = Boolean(screeningRole) && !explicitRole && !isBookableSpecialty(screeningRole);
 
   const handoffNote = useMemo(
     () => screeningNote({
@@ -97,7 +99,7 @@ export default function BookingPage() {
   const { days, times } = useMemo(() => makeSlots(), []);
   const [step, setStep] = useState(1);
 
-  const [practitionerType, setPractitionerType] = useState(suggestedRole || 'psychiatrist');
+  const [practitionerType, setPractitionerType] = useState(initialRole);
   const [mode, setMode] = useState(
     ['video', 'audio', 'chat'].includes(preMode) ? preMode : 'video',
   );
@@ -178,6 +180,10 @@ export default function BookingPage() {
     : (Number(selectedPro?.fee_inr) || DEFAULT_FEE_INR);
 
   async function handleSubmit() {
+    if (!isBookableSpecialty(practitionerType)) {
+      setSubmitError('This specialty is coming soon and cannot be booked.');
+      return;
+    }
     setSubmitError(null);
     setSubmitting(true);
 
@@ -258,8 +264,8 @@ export default function BookingPage() {
 
   const dayLabel = useMemo(() => days.find((d) => d.key === dayKey)?.label ?? '', [days, dayKey]);
   const selectedTypeLabel = useMemo(
-    () => PRACTITIONER_TYPES.find((t) => t.id === practitionerType)?.label ?? 'Practitioner',
-    [practitionerType],
+    () => (hasPro && preProLabel) || specialtyLabel(practitionerType),
+    [hasPro, preProLabel, practitionerType],
   );
   const selectedModeLabel = useMemo(
     () => CONSULTATION_MODES.find((m) => m.id === mode)?.label ?? 'Video',
@@ -269,6 +275,11 @@ export default function BookingPage() {
   const phoneClean = indiaMobileDigits(phone);
   const isPhoneValid = isIndiaMobile(phone);
   const canContinueYou = canContinueContactStep({ name, phone, consent });
+  const canBook = isBookableSpecialty(practitionerType);
+
+  useEffect(() => {
+    if (!canBook && step === 3) setStep(2);
+  }, [canBook, step]);
 
   return (
     <div className="page">
@@ -303,6 +314,28 @@ export default function BookingPage() {
               <Link to="/patient/find-professional" className="btn btn-ghost" style={{ marginLeft: 'auto' }}>
                 Change
               </Link>
+            </div>
+          )}
+          {!canBook && (
+            <div className="callout" role="status" style={{ marginTop: 16, maxWidth: 720 }}>
+              <div className="callout-title">Coming soon</div>
+              <p className="muted" style={{ margin: 0 }}>
+                {selectedTypeLabel} is not open for booking, so this form will not send a request.
+                Psychiatry is open.
+              </p>
+              {hasPro && (
+                <p style={{ margin: '10px 0 0' }}>
+                  <Link to="/book?specialty=psychiatrist">Book a psychiatrist</Link>
+                </p>
+              )}
+            </div>
+          )}
+          {screeningRedirect && canBook && (
+            <div className="callout" style={{ marginTop: 16, maxWidth: 720 }}>
+              <div className="callout-title">Coming soon</div>
+              <p className="muted" style={{ margin: 0 }}>
+                {specialtyLabel(screeningRole)} visits are coming soon, so this request is with a psychiatrist.
+              </p>
             </div>
           )}
           {handoffNote && (
@@ -447,33 +480,43 @@ export default function BookingPage() {
               <div className="booking-body">
                 <div className="section-head" style={{ marginBottom: 10 }}>
                   <p className="section-label">Step 2 of 3</p>
-                  <h2>{hasPro ? `Care with ${preProName}` : 'Choose care and a preferred time.'}</h2>
-                  {hasPro && <p className="muted">{preProLabel}{preProFee ? ` · ₹${preProFee}` : ''}{preProDur ? ` · ${preProDur} min` : ''}</p>}
-                  {!hasPro && <p>Pick who you want to see and a preferred slot. We will confirm or suggest the next available time when we reach out.</p>}
+                  <h2>
+                    {!canBook
+                      ? 'This branch is coming soon'
+                      : (hasPro ? `Care with ${preProName}` : 'Choose care and a preferred time.')}
+                  </h2>
+                  {hasPro && canBook && <p className="muted">{preProLabel}{preProFee ? ` · ₹${preProFee}` : ''}{preProDur ? ` · ${preProDur} min` : ''}</p>}
+                  {!hasPro && canBook && <p>Pick who you want to see and a preferred slot. We will confirm or suggest the next available time when we reach out.</p>}
+                  {!canBook && <p>This specialty is listed so you can see it. The request cannot be sent.</p>}
                 </div>
 
                 <div className="form-grid">
-                  <div>
-                    <div className="field-label">Practitioner {hasPro && <span className="summary-pill" style={{ marginLeft: 6 }}>{preProLabel}</span>}</div>
-                    <div className="choice-grid">
-                      {PRACTITIONER_TYPES.map((t) => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          disabled={hasPro}
-                          className={`choice-card ${practitionerType === t.id ? 'is-selected' : ''}`}
-                          onClick={() => setPractitionerType(t.id)}
-                        >
-                          {t.label}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="field field-wide">
+                    <label className="field-label" htmlFor="booking-specialty">Clinical branch</label>
+                    {hasPro ? (
+                      <p style={{ margin: '8px 0 0' }}>
+                        {preProLabel || specialtyLabel(practitionerType)}
+                        {!canBook ? ' — coming soon' : ''}
+                      </p>
+                    ) : (
+                      <SpecialtySelect
+                        id="booking-specialty"
+                        value={practitionerType}
+                        onChange={setPractitionerType}
+                        showAvailability
+                      />
+                    )}
+                    {isSpecialty(practitionerType) && (
+                      <p className="field-hint" style={{ marginTop: 8 }}>
+                        <Link to={`/specialties/${practitionerType}`}>What this consult can and cannot cover</Link>
+                      </p>
+                    )}
                   </div>
 
-                  {!hasPro && (
+                  {!hasPro && canBook && (
                     <div className="field-wide">
                       <div className="field-label">
-                        Choose your counsellor <span className="muted" style={{ fontWeight: 400 }}>(optional)</span>
+                        Choose a clinician <span className="muted" style={{ fontWeight: 400 }}>(optional)</span>
                       </div>
                       {directoryLoading ? (
                         <p className="muted" style={{ marginTop: 8 }}>Loading available professionals…</p>
@@ -511,6 +554,7 @@ export default function BookingPage() {
                     </div>
                   )}
 
+                  {canBook && (
                   <div>
                     <div className="field-label">Consultation mode</div>
                     <div className="choice-grid choice-grid--modes">
@@ -528,8 +572,11 @@ export default function BookingPage() {
                       ))}
                     </div>
                   </div>
+                  )}
                 </div>
 
+                {canBook && (
+                <>
                 <div className="slot-grid" style={{ marginTop: 18 }}>
                   <div className="slot-days">
                     {days.map((d) => (
@@ -568,15 +615,26 @@ export default function BookingPage() {
                     rows={3}
                   />
                 </label>
+                </>
+                )}
 
-                <div className="booking-actions">
-                  <button className="btn btn-ghost" type="button" onClick={() => setStep(1)}>
-                    ← Back
-                  </button>
-                  <button className="btn btn-primary" type="button" onClick={() => setStep(3)}>
-                    Review request →
-                  </button>
-                </div>
+                {canBook ? (
+                  <div className="booking-actions">
+                    <button className="btn btn-ghost" type="button" onClick={() => setStep(1)}>
+                      ← Back
+                    </button>
+                    <button className="btn btn-primary" type="button" onClick={() => setStep(3)}>
+                      Review request →
+                    </button>
+                  </div>
+                ) : (
+                  <div className="booking-actions">
+                    <button className="btn btn-ghost" type="button" onClick={() => setStep(1)}>
+                      ← Back
+                    </button>
+                    <p className="specialty-soon" role="status">Coming soon. There is no booking submit for this specialty.</p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -666,16 +724,20 @@ export default function BookingPage() {
                   >
                     ← Back
                   </button>
-                  <button
-                    className="btn btn-primary"
-                    type="button"
-                    onClick={handleSubmit}
-                    disabled={submitting}
-                  >
-                    {submitting
-                      ? (paymentsOn ? 'Opening payment…' : 'Submitting…')
-                      : (paymentsOn ? `Pay ₹${payAmount} & confirm →` : 'Request appointment →')}
-                  </button>
+                  {canBook ? (
+                    <button
+                      className="btn btn-primary"
+                      type="button"
+                      onClick={handleSubmit}
+                      disabled={submitting}
+                    >
+                      {submitting
+                        ? (paymentsOn ? 'Opening payment…' : 'Submitting…')
+                        : (paymentsOn ? `Pay ₹${payAmount} & confirm →` : 'Request appointment →')}
+                    </button>
+                  ) : (
+                    <p className="specialty-soon" role="status">Coming soon. There is no booking submit for this specialty.</p>
+                  )}
                 </div>
 
                 <p className="fineprint" style={{ marginTop: 12 }}>

@@ -12,6 +12,7 @@ const SPECIALTIES = [
   { title: 'Therapy and Counselling', body: 'Structured talk therapy for individuals, couples, and families.', href: '/services/therapy' },
   { title: 'Addiction and Recovery', body: 'Assessment, counselling, and relapse-prevention support for substance use.', href: '/services/addiction-care' },
   { title: 'Digital Consultations', body: 'How teleconsultation works, and what it can and can\'t do.', href: '/services/digital-consultations' },
+  { title: 'All clinical branches', body: 'Psychiatry, medicine, and surgical follow-up — each with a clear online limit.', href: '/specialties' },
 ];
 
 const SERVICES_FAQ = [
@@ -133,7 +134,7 @@ export default function ServicesPage() {
           <div>
             <p className="ed-aside__label">Choose a starting point</p>
             <p className="ed-aside__note">
-              Each specialty has its own page. If you are unsure, request a slot and we will help you choose.
+              Each specialty has its own page. Psychiatry is open to book. The other branches are marked coming soon.
             </p>
           </div>
           <div>

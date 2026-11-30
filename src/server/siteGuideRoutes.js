@@ -22,6 +22,7 @@ export const SITE_GUIDE_ROUTES = [
   { path: '/patient/find-professional', label: 'Find a verified professional' },
 
   { path: '/services', label: 'Services and conditions we support' },
+  { path: '/specialties', label: 'Clinical branches — psychiatry is open to book; other specialties are coming soon' },
 
   { path: '/pricing', label: 'Fees and session pricing' },
 
