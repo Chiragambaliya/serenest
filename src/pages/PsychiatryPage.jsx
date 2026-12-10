@@ -8,12 +8,14 @@ import ImagePlaceholder from '../components/ImagePlaceholder';
 import '../styles/service-detail.css';
 
 const ASSESSED = [
-  { title: 'Depression', body: 'Low mood, loss of interest, fatigue, and related symptoms.' },
-  { title: 'Anxiety disorders', body: 'Generalised anxiety, panic, and social anxiety.' },
-  { title: 'OCD', body: 'Intrusive thoughts and compulsive behaviours.' },
-  { title: 'Bipolar disorder', body: 'Mood episodes requiring ongoing psychiatric management.' },
-  { title: 'ADHD (adults)', body: 'Attention, focus, and impulsivity assessment.' },
-  { title: 'Sleep disorders', body: 'Insomnia and disrupted sleep patterns.' },
+  { title: 'Depression', body: 'Low mood, loss of interest, fatigue, and related symptoms.', href: '/online-psychiatrist-for-depression-india' },
+  { title: 'Anxiety disorders', body: 'Generalised anxiety, panic, and social anxiety.', href: '/anxiety-counselling-online-india' },
+  { title: 'OCD', body: 'Intrusive thoughts and compulsive behaviours.', href: '/ocd-treatment-online-india' },
+  { title: 'Bipolar disorder', body: 'Mood episodes requiring ongoing psychiatric management.', href: '/specialties/bipolar' },
+  { title: 'PTSD and trauma', body: 'Intrusive memories, avoidance, and hyperarousal after an overwhelming event.', href: '/specialties/ptsd' },
+  { title: 'ADHD (adults)', body: 'Attention, focus, and impulsivity assessment.', href: '/adhd-assessment-online-india' },
+  { title: 'Sleep disorders', body: 'Insomnia and disrupted sleep patterns.', href: '/specialties/sleep' },
+  { title: 'All specialties', body: 'Mood, anxiety, trauma, sleep, perinatal care, grief, and the rest of the adult list.', href: '/specialties' },
 ];
 
 const FAQS = [
@@ -66,14 +68,14 @@ export default function PsychiatryPage() {
           </p>
           <div className="ed-index">
             {ASSESSED.map((item, i) => (
-              <article key={item.title} className="ed-index__row">
+              <Link key={item.title} className="ed-index__row" to={item.href}>
                 <span className="ed-index__num">{String(i + 1).padStart(2, '0')}</span>
                 <span>
                   <h3 className="ed-index__title">{item.title}</h3>
                 </span>
                 <p className="ed-index__body">{item.body}</p>
-                <span />
-              </article>
+                <span className="ed-index__go" aria-hidden="true">Learn more →</span>
+              </Link>
             ))}
           </div>
         </div>

@@ -51,6 +51,11 @@ const ROUTES = [
   '/anxiety-counselling-online-india',
   '/adhd-assessment-online-india',
   '/ocd-treatment-online-india',
+  '/specialties',
+  '/specialties/bipolar',
+  '/specialties/sleep',
+  '/specialties/perinatal',
+  '/specialties/psychosexual',
 ];
 
 const results = [];

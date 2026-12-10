@@ -40,6 +40,8 @@ const EvidenceCenterPage = lazy(() => import('./pages/EvidenceCenterPage'));
 const EvidenceDetailPage = lazy(() => import('./pages/EvidenceDetailPage'));
 const ConsultationPage = lazy(() => import('./pages/ConsultationPage'));
 const PrescriptionPage = lazy(() => import('./pages/PrescriptionPage'));
+const SpecialtiesPage = lazy(() => import('./pages/SpecialtiesPage'));
+const SpecialtyDetailPage = lazy(() => import('./pages/SpecialtyDetailPage'));
 const DepressionPage = lazy(() => import('./pages/DepressionPage'));
 const AnxietyPage = lazy(() => import('./pages/AnxietyPage'));
 const AdhdPage = lazy(() => import('./pages/AdhdPage'));
@@ -158,6 +160,8 @@ export default function App() {
           <Route path="about" element={<S><AboutPage /></S>} />
           <Route path="team" element={<S><TeamPage /></S>} />
           <Route path="services" element={<S><ServicesPage /></S>} />
+          <Route path="specialties" element={<S><SpecialtiesPage /></S>} />
+          <Route path="specialties/:slug" element={<S><SpecialtyDetailPage /></S>} />
           <Route path="services/psychiatry" element={<S><PsychiatryPage /></S>} />
           <Route path="services/therapy" element={<S><TherapyPage /></S>} />
           <Route path="services/addiction-care" element={<S><AddictionCarePage /></S>} />

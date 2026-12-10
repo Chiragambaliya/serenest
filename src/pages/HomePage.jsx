@@ -160,6 +160,12 @@ export default function HomePage() {
             <span className="ed-head__label">Care</span>
             <h2 id="home-services-title">Start with what you are going through.</h2>
             <p>Psychiatry, therapy, addiction support, or a digital consult — your clinician can redirect if another fit is better.</p>
+            <p>
+              <Link className="hp-text-link" to="/specialties">
+                Browse every clinical specialty
+                <span aria-hidden="true"> →</span>
+              </Link>
+            </p>
           </header>
           <div className="ed-index hp-index">
             {OUR_SERVICES.map((item, i) => (

@@ -1,0 +1,40 @@
+.specialty-page .specialty-note {
+  margin-top: 1.25rem;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.specialty-page .specialty-narrow {
+  max-width: 820px;
+}
+
+.specialty-page .specialty-limits {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.specialty-page .specialty-limit {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.specialty-page .specialty-limit h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+}
+
+.specialty-page .specialty-limit p {
+  margin: 0;
+  max-width: 68ch;
+}
+
+.specialty-page .specialty-sources {
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+
+.specialty-page .specialty-sources a {
+  font-weight: 600;
+}
