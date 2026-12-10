@@ -5,6 +5,7 @@ import { ROUTE_SEO } from '../lib/seo';
 import FaqAccordion from '../components/FaqAccordion';
 import EmergencyNotice from '../components/EmergencyNotice';
 import ImagePlaceholder from '../components/ImagePlaceholder';
+import { SPECIALTIES as CLINICAL_SPECIALTIES } from '../lib/specialties';
 import '../styles/service-detail.css';
 
 const SPECIALTIES = [
@@ -84,17 +85,6 @@ const AUDIENCES = [
   ['People on medication', 'Follow-ups and refills without repeated clinic visits.'],
   ['Smaller cities & towns', 'Verified specialists when local access is limited.'],
   ['Someone booking for family', 'Request a slot for a parent, partner, or adult child — they stay in control of the session.'],
-];
-
-const CONDITIONS = [
-  { name: 'Depression', symptoms: 'Low mood, fatigue, loss of interest' },
-  { name: 'Anxiety', symptoms: 'Worry, panic, social anxiety' },
-  { name: 'OCD', symptoms: 'Intrusive thoughts, compulsions' },
-  { name: 'Bipolar disorder', symptoms: 'Mood swings, mania, depression' },
-  { name: 'PTSD', symptoms: 'Flashbacks, trauma-related distress' },
-  { name: 'ADHD (adults)', symptoms: 'Inattention, impulsivity' },
-  { name: 'Sleep disorders', symptoms: 'Insomnia, disrupted sleep' },
-  { name: 'Stress & burnout', symptoms: 'Exhaustion, work-related stress' },
 ];
 
 export default function ServicesPage() {
@@ -341,17 +331,20 @@ export default function ServicesPage() {
           </div>
           <div>
             <h2>Conditions we support</h2>
+            <p>
+              <Link className="ed-link" to="/specialties">Open the full specialty list</Link>
+            </p>
             <table className="ed-table ed-measure-wide">
               <thead>
                 <tr>
-                  <th scope="col">Condition</th>
+                  <th scope="col">Specialty</th>
                   <th scope="col">Common symptoms</th>
                 </tr>
               </thead>
               <tbody>
-                {CONDITIONS.map(({ name, symptoms }) => (
-                  <tr key={name}>
-                    <th scope="row">{name}</th>
+                {CLINICAL_SPECIALTIES.map(({ slug, name, symptoms, href }) => (
+                  <tr key={slug}>
+                    <th scope="row"><Link to={href}>{name}</Link></th>
                     <td data-label="Common symptoms">{symptoms}</td>
                   </tr>
                 ))}

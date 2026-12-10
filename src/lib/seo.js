@@ -1,6 +1,7 @@
 import { TEAM_MEMBERS } from './team.js';
 import { SCREENING_TOOLS } from './screeningTools.js';
 import { BLOG_POSTS } from './blogPosts.js';
+import { SPECIALTIES, generatedSpecialties } from './specialties.js';
 
 // Production canonical host. Matches the live www-redirect target.
 export const SITE_ORIGIN = 'https://www.serenest.in';
@@ -354,6 +355,13 @@ export const ROUTE_SEO = {
     ogTitle: 'Digital Mental Health Consultations | Serenest',
     ogDescription: 'Secure video, audio, and chat consultations under India telemedicine guidelines.',
   },
+  '/specialties': {
+    title: 'Mental Health Specialties | Online Psychiatry in India | Serenest',
+    description:
+      'Adult mental health specialties on Serenest: mood, anxiety, OCD, trauma, ADHD, sleep, addiction, perinatal care, grief, eating disorders, psychosis follow-up, and relationship therapy. Not an emergency service.',
+    ogTitle: 'Clinical Specialties | Serenest',
+    ogDescription: 'Choose a specialty and request an adult psychiatry or therapy appointment online in India.',
+  },
   '/corporate': {
     title: 'Corporate EAP & Workplace Mental Health | Serenest',
     description:
@@ -395,6 +403,15 @@ for (const t of SCREENING_TOOLS) {
     description: t.seoDescription,
     ogTitle: t.seoTitle,
     ogDescription: t.seoDescription,
+  };
+}
+
+for (const specialty of generatedSpecialties()) {
+  ROUTE_SEO[specialty.href] = {
+    title: specialty.seoTitle,
+    description: specialty.seoDescription,
+    ogTitle: specialty.seoTitle,
+    ogDescription: specialty.seoDescription,
   };
 }
 
@@ -472,6 +489,10 @@ export const ROUTE_ALIASES = {
   '/is-online-psychiatric-prescription-valid-in-india': '/online-psychiatrist-prescription-india',
   '/online-psychiatric-prescription-india': '/online-psychiatrist-prescription-india',
 };
+
+for (const specialty of SPECIALTIES) {
+  if (!specialty.page) ROUTE_ALIASES[`/specialties/${specialty.slug}`] = specialty.href;
+}
 
 // Routes that the SPA renders but should NOT be indexed (utility/internal pages).
 export const NOINDEX_ROUTES = new Set([
@@ -1241,6 +1262,25 @@ export const ROUTE_JSONLD = {
   },
 };
 
+for (const specialty of generatedSpecialties()) {
+  ROUTE_JSONLD[specialty.href] = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ORG_SCHEMA,
+      WEBSITE_SCHEMA,
+      medicalWebPage(specialty.href, {
+        name: specialty.name,
+        description: specialty.seoDescription,
+        about: specialty.about,
+      }),
+      faqGraph(specialty.href, specialty.faqs),
+      breadcrumbs(specialty.href, specialty.name, [
+        { name: 'Specialties', item: `${SITE_ORIGIN}/specialties` },
+      ]),
+    ],
+  };
+}
+
 // ── HTML helpers for server-side injection ───────────────────────────────────
 function escapeHtmlAttr(s) {
   return String(s)
@@ -1276,6 +1316,9 @@ function crumbTrail(pathname) {
   }
   if (pathname.startsWith('/screening/')) {
     return [{ name: 'Screening', item: `${SITE_ORIGIN}/screening` }];
+  }
+  if (pathname.startsWith('/specialties/')) {
+    return [{ name: 'Specialties', item: `${SITE_ORIGIN}/specialties` }];
   }
   if (pathname.startsWith('/professionals/')) {
     return [{ name: 'Professionals', item: `${SITE_ORIGIN}/professionals` }];
@@ -1360,7 +1403,12 @@ const SITEMAP_HINTS = {
   '/gad-7-anxiety-screening': { changefreq: 'monthly', priority: '0.85' },
   '/guides': { changefreq: 'weekly', priority: '0.85' },
   '/blog': { changefreq: 'weekly', priority: '0.8' },
+  '/specialties': { changefreq: 'monthly', priority: '0.9' },
 };
+
+for (const specialty of generatedSpecialties()) {
+  SITEMAP_HINTS[specialty.href] = { changefreq: 'monthly', priority: '0.8' };
+}
 
 export function isIndexableSeoPath(pathname) {
   if (!ROUTE_SEO[pathname]) return false;
@@ -1488,8 +1536,13 @@ const ROUTE_FAQS = {
   '/online-psychiatrist-prescription-india': PRESCRIPTION_FAQS,
 };
 
+for (const specialty of generatedSpecialties()) {
+  ROUTE_FAQS[specialty.href] = specialty.faqs;
+}
+
 const SHELL_NAV = [
   ['/services', 'Services'],
+  ['/specialties', 'Specialties'],
   ['/book', 'Request an appointment'],
   ['/pricing', 'Pricing'],
   ['/screening', 'Free mental health screening'],
