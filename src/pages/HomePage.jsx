@@ -102,6 +102,8 @@ export default function HomePage() {
             <HpBtn to="/screening" variant="ghost-dark">Start a free check</HpBtn>
           </div>
           <p className="hp-hero__reach">
+            <a href="/care.html">Browse all specialties →</a>
+            <span aria-hidden="true">·</span>
             <a href={CARE_TEL_HREF}>Call {CARE_PHONE_DISPLAY}</a>
             <span aria-hidden="true">·</span>
             <a href={careWaHref()} target="_blank" rel="noreferrer">WhatsApp us</a>
