@@ -16,6 +16,9 @@ dialog{width:min(440px,94%)}dialog::backdrop{background:#0c313b77}#close{float:r
 @media(max-width:950px){#tiles{grid-template-columns:repeat(3,1fr)}#list{grid-template-columns:repeat(2,1fr)}nav{gap:12px}.art{width:38%;height:75%;bottom:25%}form{max-width:60%}}
 @media(max-width:720px){header{flex-wrap:wrap;gap:12px;padding:16px 0}nav{order:3;width:100%;justify-content:space-around;font-size:13px}.brand{font-size:20px}.hero{padding:30px 5%}.art{height:43%;width:35%;bottom:49%;right:-4%}h1{font-size:clamp(30px,7.8vw,46px)}.hero small{font-size:10px}.hero p{font-size:14px;max-width:78%}form{max-width:100%}form svg{display:none}input{font-size:14px;padding:9px}button,.btn,select{padding:11px 12px}#tiles{grid-template-columns:repeat(2,1fr);gap:9px}#list{grid-template-columns:1fr}h2{font-size:23px}.row{gap:8px;flex-wrap:wrap}section{padding-top:28px}}
 #workspace{width:min(1180px,92%);margin:auto}.banner{background:linear-gradient(115deg,#e8f6f1,#cef0e7);padding:32px;border-radius:24px;margin-bottom:22px}.banner h2{font-size:clamp(26px,4vw,46px)}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));margin-top:20px}.cards article{box-shadow:0 5px 18px #163e3b06}.cards h3{margin-bottom:0}.cards p{margin:6px 0 12px}button:disabled{opacity:.45;cursor:not-allowed}.mini{padding:5px 10px;margin-left:10px}dialog{max-height:90vh}dialog h2{line-height:1.2;margin:12px 0}select{max-width:100%}#workspace[hidden],main[hidden]{display:none}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.metrics>div{display:flex;align-items:center;gap:14px;background:#eef5f3;border-radius:16px;padding:16px;font-size:14px;color:#375562}.metrics strong{color:#066658;font-size:32px}.track{list-style:none;padding:0 0 0 10px}.track li{border-left:2px solid #b8d9cf;padding:0 0 22px 20px;position:relative}.track li:before{content:'';position:absolute;left:-7px;top:6px;border-radius:50%;width:12px;height:12px;background:#087663}.track li div{font-size:14px;color:#526873}.sheet{white-space:pre-line;padding:22px 8px;line-height:2;font-size:15px}.sheet:first-line{font-weight:750;color:#086c61}article .actions{margin-bottom:0}article .actions button{padding:10px 13px}#workspace .banner{padding:24px 30px}.cards article{min-width:0}
+@media(max-width:760px){.metrics{grid-template-columns:1fr 1fr;gap:6px}.metrics>div{padding:10px;gap:8px;font-size:12px}.metrics strong{font-size:25px}#workspace .banner{padding:16px}.actions{gap:6px}}
+@media print{body>*:not(dialog),dialog button{display:none!important}dialog[open]{position:static;max-height:none;width:100%;border:0}dialog::backdrop{background:white}.sheet{font-size:18px}}
 </style></head><body>
 <div id="notice" hidden>Interactive preview · Fictional profiles · No bookings or payments</div>
 <header><a class="brand" href="#"><svg width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#087663"/><path d="M20 9v22M9 20h22" stroke="white" stroke-width="7" stroke-linecap="round"/><circle cx="30" cy="10" r="4" fill="#acf1c7"/></svg>Serenest <span>Care</span></a>
@@ -31,7 +34,7 @@ dialog{width:min(440px,94%)}dialog::backdrop{background:#0c313b77}#close{float:r
 <circle cx="372" cy="246" r="43" fill="#153e50"/><circle cx="372" cy="246" r="33" fill="#effbf8"/><circle cx="372" cy="246" r="23" fill="#a5ceca"/>
 <path d="M388 64v40m-20-20h40M73 307v22m-11-11h22" stroke="white" stroke-width="10" stroke-linecap="round"/></svg></div>
 <section id="specialties"><div class="row"><h2>Browse by specialty</h2><button class="line" id="more">View all 12 ↓</button></div><div id="tiles"></div></section>
-<section id="doctors"><div class="row"><h2>Find a doctor</h2><div class="row" id="filters"><select aria-label="Language" id="language"><option value="">All languages</option></select><select aria-label="Sort" id="sort"><option value="">Name A–Z</option><option value="fee">Lowest fee</option></select><button id="reset" class="line">Reset</button></div></div><p id="status" role="status"></p><div id="list"></div></section></main>
+<section id="doctors"><div class="row"><h2>Find a doctor</h2><div class="row" id="filters"><select aria-label="Language" id="language"><option value="">All languages</option></select><select aria-label="Maximum fee" id="budget"><option value="">Any fee</option><option value="500">Up to ₹500</option><option value="750">Up to ₹750</option><option value="1000">Up to ₹1,000</option></select><select aria-label="Sort" id="sort"><option value="">Name A–Z</option><option value="fee">Lowest fee</option></select><button id="reset" class="line">Reset</button></div></div><p id="status" role="status"></p><div id="list"></div></section></main>
 <div id="workspace" hidden></div><footer><b>Serenest Care</b><a href="/patient/dashboard">My appointments</a><a href="/professionals/portal">Doctor portal</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></footer>
 <dialog id="modal"><button class="line" id="close" aria-label="Close">×</button><div id="detail"></div></dialog>
 <script>
@@ -58,7 +61,7 @@ function matches(p,q,index,lang){
  ([p.full_name,info,p.city,...specs.filter((_,i)=>has(i))].join(' ').toLowerCase().includes(q)||tags.some((t,i)=>t.split('|').includes(q)&&has(i)))
 }
 function show(){
- const rows=data.filter(p=>matches(p,$('query').value.trim().toLowerCase(),active,$('language').value));
+ const rows=data.filter(p=>(!$("budget").value||(p.fee_inr!=null&&p.fee_inr!==""&&Number(p.fee_inr)<=Number($("budget").value)))&&matches(p,$('query').value.trim().toLowerCase(),active,$('language').value));
  rows.sort((a,b)=>$('sort').value?Number(a.fee_inr??Infinity)-Number(b.fee_inr??Infinity):a.full_name.localeCompare(b.full_name));
  $('status').textContent=state||[active>=0?specs[active]:'All specialties',rows.length?rows.length+' matching profile'+(rows.length===1?'':'s'):'No matches. Try another specialty or reset the filters.'].join(' · ');
  $('list').replaceChildren();
@@ -80,9 +83,9 @@ function profile(p){
  book(data.indexOf(p))
  }}
 $('close').onclick=()=>$('modal').close();$('more').onclick=()=>{expanded=!expanded;if(!expanded&&active>5)active=-1;tiles();show()};
-$('query').oninput=()=>{active=-1;tiles();show()};$('language').onchange=$('sort').onchange=show;
+$('query').oninput=()=>{active=-1;tiles();show()};$('budget').onchange=$('language').onchange=$('sort').onchange=show;
 $('search').onsubmit=e=>{e.preventDefault();show();$('doctors').scrollIntoView()};
-$('reset').onclick=()=>{active=-1;$('query').value=$('language').value=$('sort').value='';tiles();show()};
+$('reset').onclick=()=>{active=-1;$('budget').value=$('query').value=$('language').value=$('sort').value='';tiles();show()};
 async function boot(){
  tiles();show();
  if(demo){
@@ -102,7 +105,7 @@ const main=document.querySelector('main'), workspace=$('workspace');
 const times=['09:30','11:00','14:30','16:00','18:30'];
 let visits=[],blocked=new Set(),doctor=0,tab='Appointments',role='Patient',paused=new Set(),seq=100;
 const name='Sam Patel';
-const day=i=>{const d=new Date();d.setDate(d.getDate()+i);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};
+const day=i=>{const d=new Date(Date.now()+i*86400000);return d.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',day:'numeric',month:'short'})};
 function button(text,fn,style=''){const b=el('button',text,style);b.onclick=fn;return b}
 function group(...items){const n=el('div','','actions');n.append(...items);return n}
 function box(...items){const n=el('article','');n.append(...items);return n}
@@ -147,12 +150,74 @@ function book(doc,date=1,mode='Video',time=''){
  openDetail(el('small','Step 1 of 2 · Choose a slot'),el('h2',p.full_name),el('p',p.role+' · '+fee(p)),group(select('Visit type',modes,modes.indexOf(mode),i=>book(doc,date,modes[i],time)),select('Visit date',dates,date-1,i=>book(doc,i+1,mode))),el('h3','Available times · IST'),slots,el('p','Sample schedule for the next seven days.'),review)
 }
 function summary(v){return day(v.date)+' · '+v.time+' IST · '+v.mode}
-function switchState(v,state){v.state=state;portal(role,tab)}
+
+function historyOf(v){
+ if(!v.events)v.events=[{title:v.state,detail:summary(v)}];
+ return v.events
+}
+function logEvent(v,title){historyOf(v).push({title,detail:summary(v)})}
+function timeline(v){
+ const track=el('ol','','track');
+ historyOf(v).forEach(event=>{
+ const item=el('li','');item.append(el('b',event.title),el('div',event.detail));track.append(item)
+ });
+ openDetail(el('small','Visit #'+v.id+' · '+v.state),el('h2','Appointment history'),el('p',data[v.doc].full_name),track,button('Done',()=>$('modal').close()))
+}
+function moveVisit(v,date=v.date,time=''){
+ const slots=group();
+ for(const t of times){
+ const current=date===v.date&&t===v.time;
+ const b=button(t+(current?' · current':''),()=>moveVisit(v,date,t),t===time?'':'line');
+ b.disabled=blocked.has(key(v.doc,date,t))||taken(v.doc,date,t);slots.append(b)
+ }
+ const next=button('Review change',()=>{
+ const old=summary(v),after=summary({...v,date,time});
+ openDetail(el('small','Change visit #'+v.id),el('h2','Confirm new time'),el('p','From '+old),el('b','To '+after),el('p','The doctor will need to confirm again. Your simulated payment stays with this visit.'),group(button('Back',()=>moveVisit(v,date,time),'line'),button('Save new time',()=>{
+ if(!time||taken(v.doc,date,time)||blocked.has(key(v.doc,date,time)))return moveVisit(v,date);
+ historyOf(v);Object.assign(v,{date,time,state:'Requested',waiting:false});logEvent(v,'Rescheduled · awaiting confirmation');portal(role,tab)
+ })))
+ });next.disabled=!time;
+ openDetail(el('small','Reschedule · #'+v.id),el('h2',data[v.doc].full_name),el('p','Current visit · '+summary(v)),select('New date',Array.from({length:7},(_,i)=>day(i+1)),date-1,i=>moveVisit(v,i+1)),slots,next)
+}
+function documentText(v,receipt){
+ return ['SERENEST CARE    /    DEMO ONLY',receipt?'Simulated payment receipt':'Sample visit summary','Visit #'+v.id,'Patient: '+name,'Professional: '+data[v.doc].full_name,data[v.doc].role,summary(v),receipt?'INR '+data[v.doc].fee_inr+' · '+(v.state==='Cancelled'?'Refund simulated':'Payment simulated'):v.record,'Fictional data. No clinical or financial validity.'].join('\n')
+}
+function documentView(v,receipt=false){
+ const text=documentText(v,receipt);
+ const download=button('Download text',()=>{
+ const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+ const link=el('a','');link.href=url;link.download='Serenest-Demo-'+(receipt?'Receipt':'Visit')+'-'+v.id+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+ });
+ openDetail(el('div',text,'sheet'),group(download,button('Print / PDF',()=>window.print(),'line')))
+}
+function schedule(rows){
+ const active=rows.filter(v=>!['Cancelled','Completed'].includes(v.state)).sort((a,b)=>a.date-b.date||a.time.localeCompare(b.time));
+ const list=el('div','','cards'),strip=group();
+ function render(index){
+ strip.replaceChildren();list.replaceChildren();
+ for(let i=0;i<=7;i++){
+ const count=active.filter(v=>!i||v.date===i).length;
+ strip.append(button((i?day(i):'All dates')+' · '+count,()=>render(i),index===i?'':'line'))
+ }
+ const shown=active.filter(v=>!index||v.date===index);
+ shown.forEach(v=>list.append(visitCard(v)));
+ if(!shown.length)list.append(box(el('h3','No visits scheduled'),el('p','Choose another day or check all dates.')))
+ }
+ render(0);return [strip,list]
+}
+function overview(rows){
+ const stats=el('div','','metrics');
+ for(const [label,items] of [['Awaiting confirmation',['Requested']],['Upcoming',['Confirmed']],['In progress',['In session']],['Completed',['Completed']]]){
+ const metric=el('div','');metric.append(el('strong',String(rows.filter(v=>items.includes(v.state)).length)),el('span',label));stats.append(metric)
+ }
+ return stats
+}
+function switchState(v,state){historyOf(v);v.state=state;logEvent(v,state);portal(role,tab)}
 function visitCard(v){
  const p=data[v.doc], patient=role==='Patient', clinician=role==='Doctor';
  const actions=group(),c=box(el('small','#'+v.id+'  /  '+v.state),el('h3',clinician?name:p.full_name),el('p',summary(v)),el('b',p.role+' · ₹'+p.fee_inr));
  if(v.state==='Requested'&&clinician)actions.append(button('Confirm',()=>switchState(v,'Confirmed')));
- if(v.state==='Confirmed'&&patient&&v.mode!=='In clinic')actions.append(button('Join waiting room',()=>{v.waiting=true;openDetail(el('h2','Waiting room'),el('p','You’ve checked in for this simulated '+v.mode.toLowerCase()+' visit. No camera or microphone is active.'),button('View as doctor',()=>{doctor=v.doc;portal('Doctor')}))}));
+ if(v.state==='Confirmed'&&patient&&v.mode!=='In clinic')actions.append(button('Join waiting room',()=>{if(!v.waiting)logEvent(v,'Patient checked in');v.waiting=true;openDetail(el('h2','Waiting room'),el('p','You’ve checked in for this simulated '+v.mode.toLowerCase()+' visit. No camera or microphone is active.'),button('View as doctor',()=>{doctor=v.doc;portal('Doctor')}))}));
  if(v.waiting&&v.state==='Confirmed')c.append(el('b','Patient checked in'));
  if(v.state==='Confirmed'&&clinician)actions.append(button('Start session',()=>switchState(v,'In session')));
  if(['Requested','Confirmed'].includes(v.state)&&role!=='Admin')actions.append(button('Cancel',()=>openDetail(el('h2','Cancel this demo visit?'),el('p',summary(v)),button('Confirm cancellation',()=>switchState(v,'Cancelled'))),'line'));
@@ -160,10 +225,11 @@ function visitCard(v){
  actions.append(button('Session chat',()=>chat(v)));
  if(clinician)actions.append(button('Finish visit',()=>openDetail(el('h2','Close the demo visit'),el('p','An illustrative visit summary will appear in patient records. No prescription will be issued.'),button('Complete visit',()=>{v.record='Demo consultation summary · No prescription issued';switchState(v,'Completed')})),'line'))
  }
- if(v.record&&role!=='Admin')actions.append(button('View summary',()=>openDetail(el('small','Demo record'),el('h2',p.full_name),el('p',summary(v)),el('p',v.record))));
+ if(v.record&&role!=='Admin')actions.append(button('View summary',()=>documentView(v)));
  if(v.rating)c.append(el('b','★ '+v.rating+' / 5'));
  if(v.record&&patient&&!v.rating)actions.append(button('Rate visit',()=>openDetail(el('h2','Rate your experience'),group(...[1,2,3,4,5].map(i=>button(i+' ★',()=>{v.rating=i;portal(role,tab)})))),'line'));
- c.append(actions);return c
+ if(patient&&['Requested','Confirmed'].includes(v.state)&&!paused.has(v.doc))actions.append(button('Reschedule',()=>moveVisit(v),'line'));
+ actions.append(button('Timeline',()=>timeline(v),'line'));c.append(actions);return c
 }
 function chat(v){
  const log=el('div','');v.messages.forEach(msg=>log.append(el('p',msg)));
@@ -181,8 +247,9 @@ function portal(who,view='Appointments'){
  const banner=el('div','','banner');
  banner.append(el('small',role+' workspace · demo'),el('h2',admin?'Practice overview':isDoc?data[doctor].full_name:'Welcome, '+name),group(button('Find a doctor',home),...['Patient','Doctor','Admin'].filter(x=>x!==role).map(x=>button(x+' view',()=>portal(x),'line'))));
  if(isDoc)banner.append(select('Switch demo doctor',data.map(p=>p.full_name),doctor,i=>{doctor=i;portal(role,tab)}));
- const panel=el('div','','cards');
- workspace.replaceChildren(banner,group(...tabs.map(x=>button(x,()=>portal(role,x),x===tab?'':'line'))),el('h2',tab),panel);
+ tabs.splice(1,0,'Schedule');const panel=el('div','','cards');
+ workspace.replaceChildren(banner,overview(owned),group(...tabs.map(x=>button(x,()=>portal(role,x),x===tab?'':'line'))),el('h2',tab),panel);
+ if(tab==='Schedule'){panel.className='week';panel.append(...schedule(owned))}
  if(tab==='Appointments')owned.forEach(v=>panel.append(visitCard(v)));
  if(tab==='Medical records'||tab==='Patients')completed.forEach(v=>panel.append(visitCard(v)));
  if(tab==='Reviews')completed.filter(v=>v.rating).forEach(v=>panel.append(visitCard(v)));
@@ -192,7 +259,7 @@ function portal(who,view='Appointments'){
  const b=button(t+(busy?' · Booked':blocked.has(k)?' · Closed':' · Open'),()=>{blocked.has(k)?blocked.delete(k):blocked.add(k);portal(role,tab)},blocked.has(k)?'line':'');b.disabled=busy;slots.append(b)}
  panel.append(box(el('h3',day(date)),el('p','Select a free time to open or close it.'),slots))}
  if(tab==='Earnings')panel.append(box(el('small','Gross fees · simulated'),el('h2','₹'+total(completed)),el('p',completed.length+' completed visits · before deductions')));
- if(tab==='Payments')owned.forEach(v=>panel.append(box(el('small','Demo transaction #'+v.id),el('h3','₹'+data[v.doc].fee_inr),el('p',data[v.doc].full_name+' · '+(v.state==='Cancelled'?'Refund simulated':'Payment simulated')))));
+ if(tab==='Payments')owned.forEach(v=>panel.append(box(el('small','Demo transaction #'+v.id),el('h3','₹'+data[v.doc].fee_inr),el('p',data[v.doc].full_name+' · '+(v.state==='Cancelled'?'Refund simulated':'Payment simulated')),button('View receipt',()=>documentView(v,true)))));
  if(tab==='Directory')data.forEach((p,i)=>panel.append(box(el('h3',p.full_name),el('p',p.role),button(paused.has(i)?'Resume bookings':'Pause bookings',()=>{paused.has(i)?paused.delete(i):paused.add(i);portal(role,tab)}))));
  if(!panel.children.length)panel.append(el('p','Nothing to show yet.'));window.scrollTo(0,0)
 }
