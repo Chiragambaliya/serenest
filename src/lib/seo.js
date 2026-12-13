@@ -1,11 +1,12 @@
 import { TEAM_MEMBERS } from './team.js';
 import { SCREENING_TOOLS } from './screeningTools.js';
 import { BLOG_POSTS } from './blogPosts.js';
+import { SPECIALTIES, specialtyPath } from './specialties.js';
 
 // Production canonical host. Matches the live www-redirect target.
 export const SITE_ORIGIN = 'https://www.serenest.in';
 export const OG_IMAGE = `${SITE_ORIGIN}/og-image.jpg`;
-export const OG_IMAGE_ALT = 'Serenest — online psychiatry and therapy in India';
+export const OG_IMAGE_ALT = 'Serenest — online specialist consultations in India';
 export const OG_IMAGE_WIDTH = '1200';
 export const OG_IMAGE_HEIGHT = '630';
 
@@ -17,10 +18,10 @@ export function canonicalUrl(path = '/') {
 // Per-route SEO metadata for indexable pages.
 export const ROUTE_SEO = {
   '/': {
-    title: 'Online Psychiatrist & Therapy in India | Serenest',
+    title: 'Online Specialist Consultations in India | Serenest',
     description:
-      'Talk to a verified online psychiatrist or therapist in India. Request a slot, pay after we confirm. Confidential video, audio, or chat, plus free PHQ-9 and GAD-7 screening.',
-    ogTitle: 'Serenest | Talk to a psychiatrist or therapist from home',
+      'Request psychiatry, psychology, therapy, or counselling online in India. Browse other medical specialties, with bookings opening as those clinics are staffed. Pay after we confirm.',
+    ogTitle: 'Serenest | Specialist care from home',
     ogDescription:
       'Request a confidential appointment. We confirm by phone or WhatsApp — you pay after the slot is locked.',
   },
@@ -41,17 +42,17 @@ export const ROUTE_SEO = {
       'Transparent per-session pricing for online psychiatry, therapy, and assessments.',
   },
   '/book': {
-    title: 'Book an Online Psychiatrist Appointment in India | Serenest',
+    title: 'Request an Online Appointment in India | Serenest',
     description:
-      'Request a confidential online psychiatry or counselling appointment in India. Start with your name and number — we confirm by phone or WhatsApp. You pay after the slot is confirmed.',
-    ogTitle: 'Book an Online Psychiatrist | Serenest',
+      'Request psychiatry, psychology, therapy, or counselling online. Other specialties are listed, and booking for those clinics is not open yet. We confirm by phone or WhatsApp.',
+    ogTitle: 'Request an appointment | Serenest',
     ogDescription:
       'Request an appointment in minutes. We confirm by phone or WhatsApp, then share payment steps.',
   },
   '/patient/find-professional': {
-    title: 'Find an Online Psychiatrist or Therapist in India | Serenest',
+    title: 'Find a Clinician in India | Serenest',
     description:
-      'Browse verified psychiatrists and therapists on Serenest. Filter by language, city, and fee, then request an appointment — pay after we confirm.',
+      'Browse verified clinicians by specialty, language, city, and fee. Psychiatry, psychology, therapy, and counselling can be requested now.',
     ogTitle: 'Find a Clinician | Serenest',
     ogDescription:
       'Verified psychiatrists and therapists across India. Request a slot; pay after confirmation.',
@@ -521,7 +522,7 @@ const ORG_SCHEMA = {
   },
   areaServed: { '@type': 'Country', name: 'India' },
   description:
-    'Serenest is a clinical telepsychiatry platform for India offering secure video, audio, and chat consultations with structured intake, assessments, and continuity of care.',
+    'Serenest is a multi-specialty teleconsultation platform for India. Mental health appointments are open now. Other medical specialties are listed while those clinics are being staffed.',
 };
 
 const WEBSITE_SCHEMA = {
@@ -542,7 +543,7 @@ const MEDICAL_BUSINESS_SCHEMA = {
   telephone: '+91-77779-36367',
   image: OG_IMAGE,
   priceRange: '₹800+',
-  medicalSpecialty: ['Psychiatry', 'Psychology', 'MentalHealth'],
+  medicalSpecialty: SPECIALTIES.map((item) => item.label),
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Rajkot',
@@ -1280,6 +1281,9 @@ function crumbTrail(pathname) {
   if (pathname.startsWith('/professionals/')) {
     return [{ name: 'Professionals', item: `${SITE_ORIGIN}/professionals` }];
   }
+  if (pathname.startsWith('/specialties/')) {
+    return [{ name: 'Specialties', item: `${SITE_ORIGIN}/specialties` }];
+  }
   if (pathname.startsWith('/patient/find-professional')) {
     return [{ name: 'Care', item: `${SITE_ORIGIN}/` }];
   }
@@ -1360,7 +1364,30 @@ const SITEMAP_HINTS = {
   '/gad-7-anxiety-screening': { changefreq: 'monthly', priority: '0.85' },
   '/guides': { changefreq: 'weekly', priority: '0.85' },
   '/blog': { changefreq: 'weekly', priority: '0.8' },
+  '/specialties': { changefreq: 'weekly', priority: '0.92' },
 };
+
+ROUTE_SEO['/specialties'] = {
+  title: 'Medical Specialties Online in India | Serenest',
+  description:
+    'Browse Serenest specialties: psychiatry, psychology, therapy, and counselling are open for booking. Medicine, surgery, and dental pages explain each visit while those clinics open.',
+  ogTitle: 'Specialties | Serenest',
+  ogDescription: 'Find the specialty that matches the clinician you need, and see which appointments are open.',
+};
+
+for (const specialty of SPECIALTIES) {
+  const path = specialtyPath(specialty.id);
+  const open = specialty.status === 'live';
+  ROUTE_SEO[path] = {
+    title: `${specialty.label} consultation online in India | Serenest`,
+    description: open
+      ? `${specialty.short} Request a confidential online ${specialty.label.toLowerCase()} appointment in India. We confirm by phone or WhatsApp.`
+      : `${specialty.short} ${specialty.label} pages are open. Appointment requests for this specialty are not open yet.`,
+    ogTitle: `${specialty.label} | Serenest`,
+    ogDescription: specialty.short,
+  };
+  SITEMAP_HINTS[path] = { changefreq: 'monthly', priority: open ? '0.8' : '0.6' };
+}
 
 export function isIndexableSeoPath(pathname) {
   if (!ROUTE_SEO[pathname]) return false;
@@ -1490,6 +1517,7 @@ const ROUTE_FAQS = {
 
 const SHELL_NAV = [
   ['/services', 'Services'],
+  ['/specialties', 'Specialties'],
   ['/book', 'Request an appointment'],
   ['/pricing', 'Pricing'],
   ['/screening', 'Free mental health screening'],

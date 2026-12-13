@@ -249,7 +249,7 @@ export default function ProfessionalsPage() {
             <p className="pros-cta__brand">Serenest</p>
             <h2>Ready to join?</h2>
             <p>Apply in five minutes. Verified onboarding · Clinical-first · Privacy-first</p>
-            <p className="pros-cta__fine">Psychiatrists · Psychologists · Therapists · Counsellors</p>
+            <p className="pros-cta__fine">Applications are open across Serenest specialties. Patient booking is open for mental health care today.</p>
           </div>
           <div className="pros-cta__actions">
             <Link className="btn btn-primary btn-lg" to="/professionals/apply">

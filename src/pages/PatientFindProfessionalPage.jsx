@@ -5,8 +5,15 @@ import { buildBookPath, preferModeFromPro } from '../lib/bookingHandoff';
 import { careWaHref } from '../lib/patientReach';
 import { useSEO } from '../lib/useSEO';
 import { ROUTE_SEO } from '../lib/seo';
+import {
+  SPECIALTIES,
+  isBookableSpecialty,
+  isSpecialty,
+  specialtyById,
+  specialtyLabel,
+} from '../lib/specialties';
 
-const VALID_ROLES = ['psychiatrist', 'psychologist', 'therapist', 'counsellor'];
+const VALID_ROLES = SPECIALTIES.map((item) => item.id);
 
 const ROLES = [
   { id: 'all',          label: 'All',          icon: '✨', color: '#4a5a30' },
@@ -68,7 +75,7 @@ function mapToProfessional(a) {
     created_at: a.created_at,
     name: a.full_name || 'Professional',
     role: a.role || 'counsellor',
-    roleLabel: ROLE_LABELS[a.role] || a.role_label || 'Professional',
+    roleLabel: ROLE_LABELS[a.role] || specialtyLabel(a.role) || a.role_label || 'Professional',
     city: a.city || '',
     clinic: a.clinic || '',
     fee: a.fee_inr ? Number(a.fee_inr) : null,
@@ -199,8 +206,8 @@ export default function PatientFindProfessionalPage() {
             Choose who you talk to
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '1.02rem', lineHeight: 1.55 }}>
-            Verified psychiatrists, psychologists, therapists and counsellors.
-            Filter by language, city and fee. Request a slot — you pay after we confirm.
+            Verified psychiatrists, psychologists, therapists and counsellors are listed now.
+            Other specialties appear here as those clinicians join. Request a slot — you pay after we confirm.
           </p>
         </div>
       </section>
@@ -279,6 +286,23 @@ export default function PatientFindProfessionalPage() {
               </button>
             );
           })}
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.25rem' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 260 }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Other specialties</span>
+            <select
+              aria-label="Filter by specialty"
+              value={isSpecialty(role) && !isBookableSpecialty(role) ? role : ''}
+              onChange={(e) => setRole(e.target.value || 'all')}
+              style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)', background: '#fff' }}
+            >
+              <option value="">Choose a specialty</option>
+              {SPECIALTIES.filter((item) => item.status !== 'live').map((item) => (
+                <option key={item.id} value={item.id}>{item.label} — coming soon</option>
+              ))}
+            </select>
+          </label>
         </div>
 
         {/* ── Filters row ─────────────────────────────────── */}
@@ -360,6 +384,13 @@ export default function PatientFindProfessionalPage() {
             <div className="spinner" style={{ margin: '0 auto 1rem' }} />
             <p style={{ color: 'var(--text-muted)' }}>Finding professionals…</p>
           </div>
+        ) : specialtyById(role)?.status === 'coming_soon' ? (
+          <EmptyState
+            icon="🩺"
+            title={`${specialtyLabel(role)} clinicians are not listed yet`}
+            body="This specialty is not taking appointment requests. You can still browse mental health clinicians, or read what the visit is for."
+            cta={<Link className="btn btn-primary" to={`/specialties/${role}`}>View {specialtyLabel(role)}</Link>}
+          />
         ) : error ? (
           <EmptyState
             icon="⚠"
@@ -398,6 +429,7 @@ export default function PatientFindProfessionalPage() {
 // ── Professional Card ────────────────────────────────────────────
 function ProfessionalCard({ p }) {
   const roleColor = ROLE_COLORS[p.role] || '#4a5a30';
+  const roleLabel = ROLE_LABELS[p.role] || specialtyLabel(p.role);
   return (
     <article style={{
       background: '#fff',
@@ -421,7 +453,7 @@ function ProfessionalCard({ p }) {
           <div style={{ minWidth: 0 }}>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 3, lineHeight: 1.2, color: 'var(--text)' }}>{p.name}</h3>
             <div style={{ fontSize: '0.78rem', color: roleColor, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              {p.roleLabel}
+              {roleLabel}
             </div>
             {p.degree && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>{p.degree}</div>}
           </div>

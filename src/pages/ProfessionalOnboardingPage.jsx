@@ -2,13 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { professionals } from '../lib/api';
 import { CONSULTATION_MODES } from '../lib/consultationModes';
-
-const ROLES = [
-  { id: 'psychiatrist', label: 'Psychiatrist' },
-  { id: 'psychologist', label: 'Psychologist' },
-  { id: 'therapist', label: 'Therapist' },
-  { id: 'counsellor', label: 'Counsellor' },
-];
+import { SPECIALTY_GROUPS, specialtiesInGroup, specialtyById } from '../lib/specialties';
 
 const DURATIONS = ['30', '45', '60'];
 
@@ -94,7 +88,7 @@ export default function ProfessionalOnboardingPage() {
     handleSubmit();
   }
 
-  const roleLabel = useMemo(() => ROLES.find((r) => r.id === role)?.label ?? 'Professional', [role]);
+  const roleLabel = useMemo(() => specialtyById(role)?.label ?? 'Professional', [role]);
   const progressPct = Math.round((step / 2) * 100);
 
   const record = {
@@ -237,18 +231,22 @@ export default function ProfessionalOnboardingPage() {
                 <div className="form-grid">
                   <div className="field field-wide">
                     <span className="field-label">Role</span>
-                    <div className="choice-grid">
-                      {ROLES.map((r) => (
-                        <button
-                          key={r.id}
-                          type="button"
-                          className={`choice-card ${role === r.id ? 'is-selected' : ''}`}
-                          onClick={() => setRole(r.id)}
-                        >
-                          {r.label}
-                        </button>
+                    <select
+                      className="input"
+                      aria-label="Specialty"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                    >
+                      {SPECIALTY_GROUPS.map((group) => (
+                        <optgroup key={group.id} label={group.label}>
+                          {specialtiesInGroup(group.id).map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.label}{item.status === 'live' ? '' : ' — applications open'}
+                            </option>
+                          ))}
+                        </optgroup>
                       ))}
-                    </div>
+                    </select>
                   </div>
 
                   <label className="field">
@@ -302,9 +300,7 @@ export default function ProfessionalOnboardingPage() {
                       placeholder="MCI / SMC / RCI / equivalent"
                     />
                     <span className="field-hint">
-                      {role === 'psychiatrist' && 'MCI or State Medical Council number.'}
-                      {role === 'psychologist' && 'RCI registration or equivalent.'}
-                      {(role === 'therapist' || role === 'counsellor') && 'RCI or recognised counselling body registration.'}
+                      {specialtyById(role)?.credentialHint || 'Council registration or equivalent.'}
                     </span>
                   </label>
 

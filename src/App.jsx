@@ -14,6 +14,8 @@ const HomePage = lazy(() => import('./pages/HomePage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const TeamPage = lazy(() => import('./pages/TeamPage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const SpecialtiesPage = lazy(() => import('./pages/SpecialtiesPage'));
+const SpecialtyDetailPage = lazy(() => import('./pages/SpecialtyDetailPage'));
 const PsychiatryPage = lazy(() => import('./pages/PsychiatryPage'));
 const TherapyPage = lazy(() => import('./pages/TherapyPage'));
 const AddictionCarePage = lazy(() => import('./pages/AddictionCarePage'));
@@ -158,6 +160,8 @@ export default function App() {
           <Route path="about" element={<S><AboutPage /></S>} />
           <Route path="team" element={<S><TeamPage /></S>} />
           <Route path="services" element={<S><ServicesPage /></S>} />
+          <Route path="specialties" element={<S><SpecialtiesPage /></S>} />
+          <Route path="specialties/:specialtyId" element={<S><SpecialtyDetailPage /></S>} />
           <Route path="services/psychiatry" element={<S><PsychiatryPage /></S>} />
           <Route path="services/therapy" element={<S><TherapyPage /></S>} />
           <Route path="services/addiction-care" element={<S><AddictionCarePage /></S>} />

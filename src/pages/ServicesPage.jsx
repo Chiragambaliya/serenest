@@ -108,12 +108,12 @@ export default function ServicesPage() {
             <h1>Find the care that fits what you&apos;re going through.</h1>
             <p className="svd-hero__lead">
               Psychiatry, therapy, addiction support, or a digital consult.
-              If you are not sure where to start, request a slot or take a short check-in —
-              you do not pay until we confirm the appointment.
+              Other medical specialties have their own pages. If you are not sure where to start,
+              request a slot or take a short check-in — you do not pay until we confirm the appointment.
             </p>
             <div className="svd-hero__actions">
               <Link className="btn btn-primary btn-lg" to="/book">Request an appointment</Link>
-              <Link className="btn btn-ghost btn-lg" to="/screening">Start a free check</Link>
+              <Link className="btn btn-ghost btn-lg" to="/specialties">Browse specialties</Link>
             </div>
           </div>
           <div className="svd-split__media">

@@ -52,6 +52,9 @@ const ROUTES_200 = [
   '/gad-7-anxiety-screening',
   '/online-psychiatrist-prescription-india',
   '/patient/find-professional',
+  '/specialties',
+  '/specialties/psychiatrist',
+  '/specialties/cardiologist',
 ];
 const ROUTES_301 = [
   ['/online-psychiatrist-consultation-india', 'https://www.serenest.in/services'],
@@ -97,6 +100,7 @@ const ROUTES_404 = [
   '/this-route-does-not-exist',
   '/random/garbage',
   '/blog/not-a-real-post',
+  '/specialties/not-a-real-specialty',
 ];
 
 let failures = 0;

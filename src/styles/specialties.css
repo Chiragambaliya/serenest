@@ -1,0 +1,239 @@
+.specialty-page {
+  background: #faf7f1;
+  color: #2c3324;
+}
+
+.specialty-hero {
+  padding: 3.2rem 0 2rem;
+  background: linear-gradient(180deg, #f4eee4 0%, #faf7f1 100%);
+}
+
+.specialty-hero__inner {
+  max-width: 760px;
+}
+
+.specialty-hero h1 {
+  font-family: var(--font-serif, "Fraunces", Georgia, serif);
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.specialty-hero__lead {
+  color: #4d5644;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0 0 1.2rem;
+}
+
+.specialty-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.specialty-group {
+  padding: 1.4rem 0 2.2rem;
+}
+
+.specialty-group__head h2 {
+  font-family: var(--font-serif, "Fraunces", Georgia, serif);
+  font-size: 1.7rem;
+  margin: 0 0 0.35rem;
+}
+
+.specialty-group__head p {
+  color: #5c6554;
+  margin: 0 0 1rem;
+  max-width: 62ch;
+}
+
+.specialty-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.specialty-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.05rem 1.1rem 1.15rem;
+  background: #fff;
+  border: 1px solid #e4dccf;
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 100%;
+}
+
+.specialty-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.specialty-card p {
+  margin: 0;
+  color: #5c6554;
+  line-height: 1.45;
+  flex: 1;
+}
+
+.specialty-card__go {
+  color: #3c4a2c;
+  font-weight: 650;
+  font-size: 0.92rem;
+}
+
+.specialty-status {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+}
+
+.specialty-status--live {
+  background: #e7efe0;
+  color: #2f4a28;
+}
+
+.specialty-status--coming_soon {
+  background: #f3ead8;
+  color: #6a5430;
+}
+
+.specialty-detail {
+  padding: 0.5rem 0 3.5rem;
+}
+
+.specialty-detail__grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.specialty-detail h2,
+.specialty-note h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.7rem;
+}
+
+.specialty-detail ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  line-height: 1.7;
+}
+
+.specialty-note {
+  background: #fff;
+  border: 1px solid #e4dccf;
+  border-radius: 16px;
+  padding: 1.1rem 1.15rem;
+}
+
+.specialty-note p {
+  margin: 0 0 0.75rem;
+  color: #4d5644;
+  line-height: 1.55;
+}
+
+.specialty-note__fine {
+  font-size: 0.9rem;
+}
+
+.booking-closed {
+  background: #fff;
+  border: 1px solid #e4dccf;
+  border-radius: 16px;
+  padding: 1.4rem 1.35rem 1.5rem;
+  max-width: 720px;
+}
+
+.booking-closed .specialty-hero__actions {
+  margin-top: 1.15rem;
+}
+
+.masthead .brand {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1280px) {
+  .masthead__links .nav-link {
+    padding-inline: 0.55rem;
+    font-size: 0.84rem;
+  }
+
+  .masthead__actions {
+    gap: 0.7rem;
+    padding-left: 0.8rem;
+  }
+}
+
+@media (max-width: 1180px) {
+  .masthead__nav {
+    display: none;
+  }
+
+  .masthead__mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-left: auto;
+  }
+
+  .masthead__cta--compact {
+    display: inline-flex;
+  }
+}
+
+.booking-closed h2 {
+  margin-top: 0.4rem;
+}
+
+.hp-specialty-more {
+  margin: 1.1rem 0 0.7rem;
+}
+
+.hp-specialty-more a {
+  color: #3c4a2c;
+  font-weight: 650;
+}
+
+.hp-specialty-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.hp-specialty-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e4dccf;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.hp-specialty-chip small {
+  color: #6a5430;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+@media (max-width: 860px) {
+  .specialty-grid,
+  .specialty-detail__grid {
+    grid-template-columns: 1fr;
+  }
+}
