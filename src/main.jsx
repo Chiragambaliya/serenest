@@ -10,6 +10,7 @@ import './styles/home-preview.css';
 import './styles/home-world.css';
 import './styles/guides.css';
 import './styles/services.css';
+import './styles/specialties.css';
 import './styles/about.css';
 import './styles/team.css';
 import './styles/pricing.css';

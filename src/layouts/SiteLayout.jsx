@@ -55,6 +55,7 @@ function BrandMark({ size = 42 }) {
 /* Primary navigation — editorial masthead, not a SaaS link strip. */
 const NAV_LINKS = [
   { to: '/services', label: 'Services' },
+  { to: '/specialties', label: 'Specialties' },
   { to: '/screening', label: 'Screening' },
   { to: '/patient/find-professional', label: 'Clinicians' },
   { to: '/pricing', label: 'Pricing' },
@@ -66,6 +67,7 @@ const FOOTER_GROUPS = [
     title: 'Care',
     links: [
       { to: '/book', label: 'Request an appointment' },
+      { to: '/specialties', label: 'Specialties' },
       { to: '/patient/find-professional', label: 'Find a clinician' },
       { to: '/screening', label: 'Private check-in' },
       { to: '/pricing', label: 'Fees' },

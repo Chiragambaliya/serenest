@@ -10,6 +10,9 @@ import {
   TRUST_POINTS,
   careWaHref,
 } from '../lib/patientReach';
+import { SPECIALTIES, specialtyPath } from '../lib/specialties';
+
+const HOME_SPECIALTIES = SPECIALTIES.slice(0, 8);
 
 const OUR_SERVICES = [
   {
@@ -91,15 +94,16 @@ export default function HomePage() {
         <div className="hp-hero__content">
           <p className="hp-hero__brand">Serenest</p>
           <h1 id="home-hero-title" className="hp-hero__title">
-            Talk to a psychiatrist or therapist — privately, from home.
+            See a specialist from home. Mental health appointments are open now.
           </h1>
           <p className="hp-hero__body">
-            Request a slot in minutes. We confirm by phone or WhatsApp.
-            You pay after the appointment is locked, not when you ask.
+            Request psychiatry, psychology, therapy, or counselling in minutes.
+            We confirm by phone or WhatsApp. You pay after the appointment is locked.
+            Other medical specialties are listed, and those clinics are not booking yet.
           </p>
           <div className="hp-hero__actions">
             <HpBtn to="/book" variant="solid-light">Request an appointment</HpBtn>
-            <HpBtn to="/screening" variant="ghost-dark">Start a free check</HpBtn>
+            <HpBtn to="/specialties" variant="ghost-dark">Browse specialties</HpBtn>
           </div>
           <p className="hp-hero__reach">
             <a href={CARE_TEL_HREF}>Call {CARE_PHONE_DISPLAY}</a>
@@ -158,8 +162,8 @@ export default function HomePage() {
         <div className="ed-shell">
           <header className="ed-head">
             <span className="ed-head__label">Care</span>
-            <h2 id="home-services-title">Start with what you are going through.</h2>
-            <p>Psychiatry, therapy, addiction support, or a digital consult — your clinician can redirect if another fit is better.</p>
+            <h2 id="home-services-title">Start with the specialty, or with what you are going through.</h2>
+            <p>Psychiatry, therapy, addiction support, and digital consults are open. The specialty list covers medicine, surgery, and dental care as those clinics open.</p>
           </header>
           <div className="ed-index hp-index">
             {OUR_SERVICES.map((item, i) => (
@@ -174,6 +178,17 @@ export default function HomePage() {
                   <span>View</span>
                   <span className="hp-index__arrow" aria-hidden="true">→</span>
                 </span>
+              </Link>
+            ))}
+          </div>
+          <p className="hp-specialty-more">
+            <Link to="/specialties">See all specialties</Link>
+          </p>
+          <div className="hp-specialty-strip">
+            {HOME_SPECIALTIES.map((item) => (
+              <Link key={item.id} to={specialtyPath(item.id)} className="hp-specialty-chip">
+                <span>{item.label}</span>
+                <small>{item.status === 'live' ? 'Open' : 'Soon'}</small>
               </Link>
             ))}
           </div>

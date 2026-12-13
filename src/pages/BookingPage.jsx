@@ -8,6 +8,11 @@ import { useAuth } from '../lib/useAuth';
 import { trackEvent } from '../lib/analytics';
 import { screeningNote, suggestRoleFromScreening } from '../lib/bookingHandoff';
 import {
+  bookableSpecialties,
+  isBookableSpecialty,
+  specialtyById,
+} from '../lib/specialties';
+import {
   BOOKING_STEPS,
   CARE_PHONE_DISPLAY,
   CARE_TEL_HREF,
@@ -30,12 +35,10 @@ function loadRazorpay() {
   });
 }
 
-const PRACTITIONER_TYPES = [
-  { id: 'psychiatrist', label: 'Psychiatrist' },
-  { id: 'psychologist', label: 'Psychologist' },
-  { id: 'therapist', label: 'Therapist' },
-  { id: 'counsellor', label: 'Counsellor' },
-];
+const PRACTITIONER_TYPES = bookableSpecialties().map((item) => ({
+  id: item.id,
+  label: item.label,
+}));
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -64,7 +67,7 @@ export default function BookingPage() {
   const [searchParams] = useSearchParams();
   const preProId    = searchParams.get('pid') ?? '';
   const preProName  = searchParams.get('pname') ?? '';
-  const preProRole  = searchParams.get('prole') ?? '';
+  const preProRole  = searchParams.get('prole') || searchParams.get('specialty') || '';
   const preProLabel = searchParams.get('prolabel') ?? '';
   const preProFee   = searchParams.get('pfee') ?? '';
   const preProDur   = searchParams.get('pduration') ?? '';
@@ -82,9 +85,15 @@ export default function BookingPage() {
   const preBand     = searchParams.get('band') ?? '';
   const hasPro = Boolean(preProName);
 
-  const suggestedRole = preProRole
-    || (prePhq || preGad ? suggestRoleFromScreening(prePhq, preGad) : '')
-    || '';
+  const requestedSpecialty = specialtyById(preProRole);
+  const closedSpecialty = requestedSpecialty && !isBookableSpecialty(requestedSpecialty.id)
+    ? requestedSpecialty
+    : null;
+
+  const suggestedRole = isBookableSpecialty(preProRole)
+    ? preProRole
+    : (prePhq || preGad ? suggestRoleFromScreening(prePhq, preGad) : '')
+      || '';
 
   const handoffNote = useMemo(
     () => screeningNote({
@@ -178,6 +187,10 @@ export default function BookingPage() {
     : (Number(selectedPro?.fee_inr) || DEFAULT_FEE_INR);
 
   async function handleSubmit() {
+    if (!isBookableSpecialty(practitionerType)) {
+      setSubmitError('That specialty is not open for booking yet.');
+      return;
+    }
     setSubmitError(null);
     setSubmitting(true);
 
@@ -269,6 +282,33 @@ export default function BookingPage() {
   const phoneClean = indiaMobileDigits(phone);
   const isPhoneValid = isIndiaMobile(phone);
   const canContinueYou = canContinueContactStep({ name, phone, consent });
+
+  if (closedSpecialty) {
+    return (
+      <div className="page">
+        <section className="section about-hero">
+          <div className="container">
+            <div className="booking-closed">
+              <p className="kicker">Booking</p>
+              <span className="specialty-status specialty-status--coming_soon">Coming soon</span>
+              <h1 className="page-title">{closedSpecialty.label} appointments are not open yet.</h1>
+              <p className="about-subtext">
+                You can read what a {closedSpecialty.label.toLowerCase()} visit is for.
+                Psychiatry, psychology, therapy, and counselling can still be requested now.
+              </p>
+              <div className="specialty-hero__actions">
+                <Link className="btn btn-primary" to={`/specialties/${closedSpecialty.id}`}>
+                  View {closedSpecialty.label}
+                </Link>
+                <Link className="btn btn-ghost" to="/book">Request a mental health appointment</Link>
+                <Link className="btn btn-ghost" to="/specialties">All specialties</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="page">
