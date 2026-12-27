@@ -55,10 +55,10 @@ const ARRIVE_PATHS = [
   },
   {
     num: '03',
-    title: 'I want to choose who I see',
-    body: 'Browse verified clinicians by language, city, and fee, then request a slot.',
-    href: '/patient/find-professional',
-    cta: 'Browse clinicians',
+    title: 'Who started Serenest?',
+    body: 'Meet our founder, a consultant psychiatrist with an MBBS and MD in Psychiatry.',
+    href: '/team',
+    cta: 'Meet the team',
   },
 ];
 
@@ -94,12 +94,12 @@ export default function HomePage() {
             Talk to a psychiatrist or therapist — privately, from home.
           </h1>
           <p className="hp-hero__body">
-            Request a slot in minutes. We confirm by phone or WhatsApp.
-            You pay after the appointment is locked, not when you ask.
+            Psychiatry from ₹1,200 · Therapy from ₹900 per session.
+            Ask about available times in Gujarati, Hindi or English.
           </p>
           <div className="hp-hero__actions">
             <HpBtn to="/book" variant="solid-light">Request an appointment</HpBtn>
-            <HpBtn to="/screening" variant="ghost-dark">Start a free check</HpBtn>
+            <HpBtn to="/pricing" variant="ghost-dark">Compare fees</HpBtn>
           </div>
           <p className="hp-hero__reach">
             <a href={CARE_TEL_HREF}>Call {CARE_PHONE_DISPLAY}</a>
