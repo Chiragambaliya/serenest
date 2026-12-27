@@ -574,6 +574,7 @@ app.get('/api/health', (_req, res) => {
  * from the chosen professional's fee (never trusted from the client).
  */
 app.post('/api/payments/order', async (req, res) => {
+  if (!supabase) return err(res, 'Online booking is temporarily unavailable. Please call the care team.', 503);
   if (!paymentsEnabled()) return err(res, 'Payments are not enabled on this server.', 503);
 
   const { professional_id } = req.body || {};
@@ -669,12 +670,14 @@ app.post('/api/bookings', async (req, res) => {
     console.error('[POST /api/bookings]', error);
   }
 
-  // DB missing or insert failed — never turn away a patient. Alert the team
-  // and persist the lead to the fallback file instead of erroring out.
-  const fallback = { id: crypto.randomUUID(), ...record };
-  captureFallbackLead('booking', fallback);
-  notify.booking(fallback);
-  return ok(res, { booking: fallback }, 201);
+  // A temporary file cannot guarantee a retrievable appointment.
+  if (payment.status === 'paid') {
+    const fallback = { id: crypto.randomUUID(), ...record };
+    captureFallbackLead('booking', fallback);
+    notify.booking(fallback);
+    return err(res, 'Payment received but your appointment could not be confirmed. Do not pay again. Call the care team with your payment reference.', 503);
+  }
+  return err(res, 'Your request was not saved. Please call the care team or use WhatsApp to request a time.', 503);
 });
 
 /**
