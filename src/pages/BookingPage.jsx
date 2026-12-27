@@ -145,6 +145,7 @@ export default function BookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
+  const [bookingReady, setBookingReady] = useState(null);
   const [paymentsOn, setPaymentsOn] = useState(false);
   const [patientEmailOn, setPatientEmailOn] = useState(false);
 
@@ -162,15 +163,24 @@ export default function BookingPage() {
 
   // Detect pay-at-booking vs request-first, and whether confirmations email.
   useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => { if (active) setBookingReady(false); }, 8000);
     health()
       .then((h) => {
+        if (!active) return;
+        clearTimeout(timer);
+        setBookingReady(h.db === 'connected');
         setPaymentsOn(h.payments === 'enabled');
         setPatientEmailOn(h.patient_email === 'enabled');
       })
       .catch(() => {
+        if (!active) return;
+        clearTimeout(timer);
+        setBookingReady(false);
         setPaymentsOn(false);
         setPatientEmailOn(false);
       });
+    return () => { active = false; clearTimeout(timer); };
   }, []);
 
   const payAmount = hasPro
@@ -270,6 +280,29 @@ export default function BookingPage() {
   const isPhoneValid = isIndiaMobile(phone);
   const canContinueYou = canContinueContactStep({ name, phone, consent });
 
+  if (!bookingReady) {
+    return (
+      <div className="page">
+        <section className="section about-hero">
+          <div className="container">
+            <p className="kicker">Appointments</p>
+            <h1 className="page-title">Request a call back</h1>
+            <p role="status" className="about-subtext">
+              {bookingReady === null ? 'Checking the online form…' : 'The online form is temporarily unavailable.'}
+              {' '}Call or message us to ask about fees and available times. You can keep medical details for your consultation.
+            </p>
+            <p className="booking-reach">
+              <a href={CARE_TEL_HREF}>Call {CARE_PHONE_DISPLAY}</a>
+              <a href={careWaHref()} target="_blank" rel="noreferrer">WhatsApp the care team</a>
+            </p>
+            <Link to="/pricing">See consultation fees</Link>
+            <p>For appointments only. For emergencies, contact local emergency services.</p>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="page">
       <section className="section about-hero">
@@ -360,6 +393,7 @@ export default function BookingPage() {
                 <div className="section-head" style={{ marginBottom: 10 }}>
                   <p className="section-label">Step 1 of 3</p>
                   <h2>How can we reach you?</h2>
+                  <p><Link to="/pricing">Check fees</Link> · <Link to="/patient/find-professional">Choose a clinician</Link></p>
                   <p>We confirm by phone or WhatsApp. Share a number we can use — you do not pay on this form.</p>
                 </div>
 
@@ -434,7 +468,7 @@ export default function BookingPage() {
                   <button
                     className="btn btn-primary"
                     type="button"
-                    onClick={() => setStep(2)}
+                    onClick={() => { trackEvent('booking_contact_completed'); setStep(2); }}
                     disabled={!canContinueYou}
                   >
                     Continue to care →
@@ -573,7 +607,7 @@ export default function BookingPage() {
                   <button className="btn btn-ghost" type="button" onClick={() => setStep(1)}>
                     ← Back
                   </button>
-                  <button className="btn btn-primary" type="button" onClick={() => setStep(3)}>
+                  <button className="btn btn-primary" type="button" onClick={() => { trackEvent('booking_review_opened'); setStep(3); }}>
                     Review request →
                   </button>
                 </div>
