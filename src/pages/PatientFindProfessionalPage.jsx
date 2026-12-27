@@ -339,7 +339,7 @@ export default function PatientFindProfessionalPage() {
         {/* ── Result count + clear ────────────────────────── */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: 8 }}>
           <div style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>
-            {loading ? 'Loading…' : (
+            {loading ? 'Loading…' : error ? 'Directory unavailable' : (
               <>Showing <strong style={{ color: 'var(--text)' }}>{shown.length}</strong> of {professionals.length} verified professionals</>
             )}
           </div>
@@ -364,7 +364,7 @@ export default function PatientFindProfessionalPage() {
           <EmptyState
             icon="⚠"
             title="Couldn't load professionals"
-            body={`${error} You can still request a slot and we'll match you.`}
+            body="We can help you find a clinician by phone or WhatsApp. Ask about languages, fees and available times."
             cta={<Link className="btn btn-primary" to="/book">Request an appointment</Link>}
           />
         ) : professionals.length === 0 ? (
