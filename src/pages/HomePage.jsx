@@ -33,7 +33,7 @@ const OUR_SERVICES = [
   {
     title: 'Digital Mental Health',
     meta: 'Teleconsultation',
-    body: 'See a clinician on video, audio, or chat from anywhere in India — no clinic wait.',
+    body: 'Find out how an online consultation works and what to prepare.',
     href: '/services/digital-consultations',
   },
 ];
@@ -41,22 +41,22 @@ const OUR_SERVICES = [
 const ARRIVE_PATHS = [
   {
     num: '01',
-    title: 'I need to talk to someone',
-    body: 'Request a psychiatrist or therapist slot. We confirm by phone or WhatsApp — you pay after the time is locked.',
+    title: 'I’d like an appointment',
+    body: 'Tell us when you’re free. We’ll call or message you to agree on a time.',
     href: '/book',
     cta: 'Request an appointment',
   },
   {
     num: '02',
-    title: 'I want a private check-in first',
+    title: 'I’m unsure where to start',
     body: 'Free mood, anxiety, and stress checks. Results stay on your device and are not a diagnosis.',
     href: '/screening',
     cta: 'Start a free check',
   },
   {
     num: '03',
-    title: 'Who started Serenest?',
-    body: 'Meet our founder, a consultant psychiatrist with an MBBS and MD in Psychiatry.',
+    title: 'Who’s behind Serenest?',
+    body: 'Dr. Chirag Ambaliya, MBBS, MD Psychiatry, founded Serenest. Learn about his work and the care team.',
     href: '/team',
     cta: 'Meet the team',
   },
@@ -91,11 +91,11 @@ export default function HomePage() {
         <div className="hp-hero__content">
           <p className="hp-hero__brand">Serenest</p>
           <h1 id="home-hero-title" className="hp-hero__title">
-            Talk to a psychiatrist or therapist — privately, from home.
+            Talk to a psychiatrist or therapist from home.
           </h1>
           <p className="hp-hero__body">
             Psychiatry from ₹1,200 · Therapy from ₹900 per session.
-            Ask about available times in Gujarati, Hindi or English.
+            Tell us if you’d prefer Gujarati, Hindi or English.
           </p>
           <div className="hp-hero__actions">
             <HpBtn to="/book" variant="solid-light">Request an appointment</HpBtn>
@@ -129,15 +129,15 @@ export default function HomePage() {
           <header className="ed-head hp-arrive__head">
             <span className="ed-head__label">Begin</span>
             <h2 id="home-arrive-title">How can we help today?</h2>
-            <p>Start with a conversation, a private check-in, or a clinician you choose.</p>
+            <p>You can ask about fees and appointment times without sharing your medical history.</p>
           </header>
-          <div className="hp-arrive__paths" role="list">
+          <div className="hp-arrive__paths">
             {ARRIVE_PATHS.map((path) => (
               <Link
                 key={path.num}
                 to={path.href}
                 className="hp-arrive__path"
-                role="listitem"
+                aria-label={`${path.title}. ${path.cta}`}
               >
                 <span className="hp-arrive__num ed-mono">{path.num}</span>
                 <span className="hp-arrive__copy">
@@ -158,8 +158,8 @@ export default function HomePage() {
         <div className="ed-shell">
           <header className="ed-head">
             <span className="ed-head__label">Care</span>
-            <h2 id="home-services-title">Start with what you are going through.</h2>
-            <p>Psychiatry, therapy, addiction support, or a digital consult — your clinician can redirect if another fit is better.</p>
+            <h2 id="home-services-title">What kind of help can I get?</h2>
+            <p>If you’re unsure which appointment to choose, call us and ask.</p>
           </header>
           <div className="ed-index hp-index">
             {OUR_SERVICES.map((item, i) => (
@@ -192,7 +192,7 @@ export default function HomePage() {
             <div className="hp-academy__actions">
               <HpBtn to="/screening" variant="solid">Start a free check</HpBtn>
               <Link className="hp-text-link" to="/book">
-                Skip this — request a slot
+                Request an appointment instead
                 <span aria-hidden="true"> →</span>
               </Link>
             </div>
@@ -207,10 +207,9 @@ export default function HomePage() {
                 loading="lazy"
               />
             </figure>
-            <blockquote className="ed-pull hp-pull">
-              <p>“A short check-in can make the next conversation with a clinician clearer.”</p>
-              <cite>Serenest Care</cite>
-            </blockquote>
+            <div className="ed-pull hp-pull">
+              <p>If it’s hard to put things into words, start with one change you’ve noticed. What feels different on an ordinary day?</p>
+            </div>
           </aside>
         </div>
       </section>
@@ -218,7 +217,7 @@ export default function HomePage() {
       <section className="ed-band hp-close" aria-labelledby="home-cta-title">
         <div className="ed-shell">
           <h2 id="home-cta-title" style={{ maxWidth: '22ch' }}>
-            When you are ready, request a slot. We will take it from there.
+            Have a question before you book?
           </h2>
           <p className="hp-cta__contact">
             <a href="mailto:support@serenest.in">support@serenest.in</a>
