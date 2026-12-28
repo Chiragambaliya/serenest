@@ -4,7 +4,7 @@
  */
 export const TEAM_MEMBERS = [
   {
-    name: 'Dr. Chirag Aambalia',
+    name: 'Dr. Chirag Ambaliya',
     role: 'Founder · Consultant Psychiatrist',
     subtitle: 'Rudra Neuropsychiatry & De-addiction Hospital, Rajkot, Gujarat',
     initials: 'CA',
