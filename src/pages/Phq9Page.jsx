@@ -13,7 +13,7 @@ const SEVERITY_BANDS = [
   ['5 – 9', 'Mild', 'Mild symptoms. Self-care, structured routines, social support, and possibly counselling may help. Recheck in 2 weeks.'],
   ['10 – 14', 'Moderate', 'Moderate symptoms. It is reasonable to book a clinician — psychologist, counsellor, or psychiatrist — for an evaluation.'],
   ['15 – 19', 'Moderately severe', 'A clinician evaluation is recommended. Treatment options may include therapy, medication, or a combination, decided clinically.'],
-  ['20 – 27', 'Severe', 'Please speak to a clinician promptly. If safety is a concern, contact local emergency services or iCall (7777936367) immediately.'],
+  ['20 – 27', 'Severe', 'Please speak to a clinician promptly. If you are in immediate danger or unable to stay safe, call 112 or go to the nearest emergency department.'],
 ];
 
 export default function Phq9Page() {
@@ -74,7 +74,7 @@ export default function Phq9Page() {
             </table>
             </div>
             <p style={{ marginTop: 12, fontSize: 13, color: 'rgba(11,36,32,0.65)' }}>
-              Note: PHQ-9 item 9 asks about thoughts of self-harm. If you answered “several days” or higher on item 9, please speak to a clinician promptly. In an emergency, contact iCall (7777936367) or your nearest hospital.
+              Note: PHQ-9 item 9 asks about thoughts of death or self-harm. Any positive response warrants prompt clinical assessment regardless of the total score. If you are in immediate danger or unable to stay safe, call 112 or go to the nearest emergency department. For 24/7 mental-health support, call Tele-MANAS at 14416.
             </p>
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function Phq9Page() {
             <h2>PHQ-9 is a guide — not a diagnosis</h2>
           </div>
           <EmergencyCallout note={
-            <>The PHQ-9 includes a question on self-harm thoughts. A positive answer or any current crisis means online booking is not the right pathway right now. Please contact local emergency services or iCall (7777936367) immediately.</>
+            <>A positive response to PHQ-9 item 9 warrants prompt clinical assessment, regardless of the total score. If you are in immediate danger or unable to stay safe, call 112 or go to the nearest emergency department rather than waiting for an online appointment.</>
           } />
           <div className="grid-2" style={{ marginTop: 24 }}>
             <article className="tile">

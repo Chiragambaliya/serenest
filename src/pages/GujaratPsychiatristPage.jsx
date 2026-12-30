@@ -79,7 +79,7 @@ export default function GujaratPsychiatristPage() {
       <section className="section">
         <div className="container">
           <EmergencyCallout note={
-            <>If you are in Gujarat and in immediate crisis, please reach a local hospital with psychiatric services or contact iCall (7777936367) or AASRA (+91-9820466726). Online booking is not appropriate for emergencies.</>
+            <>If you are in Gujarat and in immediate danger, call 112 or go to the nearest emergency department. For 24/7 mental-health support, call Tele-MANAS at 14416. Online booking is not appropriate for emergencies.</>
           } />
         </div>
       </section>

@@ -686,7 +686,7 @@ export const DEPRESSION_FAQS = [
   },
   {
     q: 'I am having thoughts of suicide. What should I do?',
-    a: 'Please do not use an online booking flow in an emergency. Contact a local emergency number, go to your nearest hospital, or call iCall on 7777936367 or AASRA on +91-9820466726. Serenest is not an emergency service.',
+    a: 'If you are in immediate danger, call 112 or go to the nearest emergency department. For 24/7 mental-health support in India, call Tele-MANAS at 14416. Serenest booking and WhatsApp are not emergency services.',
   },
   {
     q: 'Do I need a referral to consult a psychiatrist for depression?',
@@ -717,7 +717,7 @@ export const ANXIETY_FAQS = [
   },
   {
     q: 'What if I have panic attacks during a session?',
-    a: 'Sessions can be paused. Your clinician is trained to help you ground and stabilize. If you experience severe distress, end the session and contact local emergency services or iCall (7777936367). Serenest is not an emergency service.',
+    a: 'Sessions can be paused. If you experience severe distress, tell your clinician. If you are in immediate danger, call 112 or go to the nearest emergency department. For 24/7 mental-health support, call Tele-MANAS at 14416. Serenest is not an emergency service.',
   },
 ];
 
@@ -817,7 +817,7 @@ export const PHQ9_FAQS = [
   },
   {
     q: 'I scored high on the PHQ-9 — what should I do next?',
-    a: 'A higher score suggests it may be useful to speak with a clinician. You can book an online psychiatry consultation or counselling session. If the PHQ-9 item on self-harm thoughts is positive — and especially in an emergency — contact local emergency services or iCall (7777936367) immediately.',
+    a: 'A higher score suggests it may be useful to speak with a clinician. If you report thoughts of self-harm on PHQ-9 item 9, seek prompt clinical assessment regardless of your total score. If you are in immediate danger or unable to stay safe, call 112 or go to the nearest emergency department. For 24/7 mental-health support, call Tele-MANAS at 14416.',
   },
   {
     q: 'How often should I retake the PHQ-9?',
@@ -844,7 +844,7 @@ export const GAD7_FAQS = [
   },
   {
     q: 'I scored high on the GAD-7 — what next?',
-    a: 'A higher score suggests it may be helpful to talk with a clinician — a psychologist, counsellor, or psychiatrist. Book a consultation when you are ready. In an emergency, contact local emergency services or iCall (7777936367).',
+    a: 'A higher score suggests it may be helpful to talk with a clinician — a psychologist, counsellor, or psychiatrist. Book a consultation when you are ready. If you are in immediate danger, call 112 or go to the nearest emergency department. For 24/7 mental-health support, call Tele-MANAS at 14416.',
   },
 ];
 
